@@ -81,7 +81,7 @@ export function createMap(canvas, { onViewChange } = {}) {
 
   function fit() {
     if (!projection) return;
-    const p = VIEW.padding;
+    const p = width < VIEW.narrowWidth ? VIEW.paddingNarrow : VIEW.padding;
     projection.fitExtent([[p, p], [width - p, height - p]], extentShape());
     k0 = projection.scale();
     t0 = projection.translate();
@@ -336,6 +336,13 @@ export function createMap(canvas, { onViewChange } = {}) {
     get transform() { return transform; },
     get size() { return { width, height }; },
     get isInteracting() { return interacting; },
+    get isNarrow() { return width < VIEW.narrowWidth; },
+    /* One factor everything screen-sized multiplies by, so markers, hit
+       targets and label budget all shrink together on a small viewport. */
+    get uiScale() {
+      const { refWidth, min, max } = VIEW.markerScale;
+      return Math.max(min, Math.min(max, width / refWidth));
+    },
     get reduced() { return reduced; },
 
     project: lngLat => projection(lngLat),

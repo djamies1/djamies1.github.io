@@ -14,7 +14,11 @@ export const ENCODING = {
   sizeBy: {
     field: 'metrics.capacityGbps',
     scale: 'sqrt',
-    range: [3.2, 13],          // px radius at zoom 1
+    // Keep the top of this range tight. Large dots turn the map into a
+    // bubble chart: the markers start competing with the cartography
+    // instead of sitting on it, and in dense regions their glows merge into
+    // one blob. Small dots + a legend read as precision.
+    range: [2.6, 8.5],         // px radius at zoom 1
   },
   colorBy: {
     field: 'status',
@@ -95,6 +99,22 @@ export const FRAME = { north: 84, south: -58, step: 2 };
 /* ── Interaction ────────────────────────────────────────────────────────*/
 export const VIEW = {
   padding: 30,             // px inset when fitting the frame to the viewport
+  paddingNarrow: 10,       // …below `narrowWidth`, where every pixel counts
+  narrowWidth: 760,
+
+  /* Markers are sized in screen pixels, so a dot tuned for a 1600px-wide
+     map is enormous on a 390px one — the fleet ends up swamping the
+     cartography it is supposed to sit on. Scale marker geometry with the
+     viewport, floored so dots never vanish. */
+  markerScale: { refWidth: 1280, min: 0.58, max: 1 },
+
+  /* Label budget. The solver already refuses to overlap, but on a small
+     viewport the map occupies a fraction of the screen while the empty
+     space around it is still "free" — so the solver happily places 20
+     labels in the margins around a postage-stamp map. Cap the count and
+     the biggest sites win. */
+  maxLabels: 40,
+  maxLabelsNarrow: 9,
   zoomExtent: [1, 14],
   // Above this zoom factor the settled render swaps 110m → 50m geometry.
   detailThreshold: 1.7,

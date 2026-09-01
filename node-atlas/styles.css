@@ -56,6 +56,92 @@ html, body {
 /* The overlay must not eat drags — only the markers inside it are hit-tested. */
 .overlay { pointer-events: none; }
 
+/* ── nodes ───────────────────────────────────────────────────────────*/
+/* Only .node__hit is interactive. The pulse ring grows to several times the
+   dot radius, so if it took pointer events it would sit invisibly on top of
+   its neighbours and steal their hovers. */
+.node { pointer-events: none; cursor: pointer; }
+.node.is-off { display: none; }
+
+.node__hit { fill: transparent; pointer-events: auto; }
+
+.node__dot {
+  fill: var(--c);
+  stroke: rgba(4, 12, 22, 0.85);
+  stroke-width: 0.75;
+  transition: opacity .2s ease;
+}
+
+.node__halo {
+  fill: var(--c);
+  opacity: .10;
+  transition: opacity .22s ease;
+}
+
+.node--active       { --c: #22D3EE; }
+.node--degraded     { --c: #F5A524; }
+.node--maintenance  { --c: #A78BFA; }
+.node--planned      { --c: #64809E; }
+
+/* Planned sites read as outline-only: they are commitments, not hardware,
+   and shouldn't carry the same visual weight as something that exists. */
+.node--planned .node__dot { fill: rgba(10, 20, 34, .9); stroke: var(--c); stroke-width: 1.4; }
+.node--planned .node__halo { opacity: .05; }
+
+.node:hover .node__halo,
+.node:focus-visible .node__halo { opacity: .3; }
+.node:focus-visible { outline: none; }
+.node:focus-visible .node__dot { stroke: #fff; stroke-width: 1.5; }
+
+.node.is-dimmed { opacity: .28; }
+.node.is-selected .node__halo { opacity: .42; }
+
+/* Ambient pulse on live sites, staggered so the fleet breathes rather than
+   blinking in unison. Its own element — see the note above .node. */
+.node__pulse { fill: none; stroke: var(--c); stroke-width: 1.2; opacity: 0; }
+
+@keyframes node-pulse {
+  0%   { transform: scale(.5); opacity: .55; }
+  70%  { transform: scale(2.6); opacity: 0;  }
+  100% { transform: scale(2.6); opacity: 0;  }
+}
+
+.node--active .node__pulse,
+.node--degraded .node__pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: node-pulse 3.4s cubic-bezier(.2,.6,.35,1) infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* A perpetual animation also means the element is never "stable", which
+   blocks automated hover testing — another reason to keep it off the hit
+   target. Dimmed and reduced-motion states stop it outright. */
+.node.is-dimmed .node__pulse { animation: none; }
+@media (prefers-reduced-motion: reduce) { .node__pulse { animation: none !important; } }
+
+/* ── labels ──────────────────────────────────────────────────────────*/
+.labels { pointer-events: none; }
+
+.label {
+  font: 600 11px var(--font);
+  fill: var(--ink);
+  /* Paint-order lets a single element carry its own halo: the stroke is
+     drawn UNDER the fill, so the text stays crisp while sitting legibly on
+     coastlines and relief. Without it you need two duplicated <text> nodes. */
+  paint-order: stroke;
+  stroke: rgba(4, 10, 20, .85);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  letter-spacing: .01em;
+}
+
+.labels .label { transition: opacity .22s ease; }
+.labels.is-focused .label { opacity: .34; }
+.labels.is-focused .label.is-selected { opacity: 1; }
+
+.label.is-selected { fill: var(--accent); }
+
 /* ── HUD shell ───────────────────────────────────────────────────────*/
 .hud {
   position: fixed;
@@ -193,7 +279,9 @@ html, body {
 
 .legend__rule { height: 1px; background: var(--panel-edge); margin: 11px 0 9px; }
 
-.legend__sizes { display: flex; align-items: flex-end; gap: 10px; height: 26px; }
+/* No fixed height — the swatches are sized from the live scale, so pinning
+   it makes the largest circle overflow into the title above. */
+.legend__sizes { display: flex; align-items: flex-end; gap: 11px; }
 .legend__size { display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .legend__size i {
   display: block; border-radius: 50%;
@@ -256,6 +344,73 @@ html, body {
 }
 .card.is-on { opacity: 1; transform: translateY(-50%) translateX(0); pointer-events: auto; }
 
+.card__close {
+  position: absolute; top: 12px; right: 12px;
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  font-size: 18px; line-height: 1;
+  color: var(--ink-faint);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+.card__close:hover { color: var(--ink); border-color: var(--panel-edge); }
+.card__close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.card__status {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--s);
+}
+.card__status::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--s); box-shadow: 0 0 9px var(--s);
+}
+
+.card__name {
+  margin: 9px 0 2px;
+  font-size: 19px; font-weight: 600; letter-spacing: -.01em;
+  color: var(--ink);
+}
+
+.card__place { font-size: 12.5px; color: var(--ink-dim); }
+
+.card__id {
+  margin-top: 3px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+  color: var(--ink-faint);
+}
+
+.card__rows { margin-top: 16px; border-top: 1px solid var(--panel-edge); }
+
+.row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 14px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(94, 214, 235, .07);
+}
+.row__k {
+  font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.row__v {
+  font-family: var(--mono); font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.card__tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 13px; }
+.tag {
+  padding: 3px 8px;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em;
+  color: var(--ink-dim);
+  background: rgba(94, 214, 235, .07);
+  border: 1px solid var(--panel-edge);
+  border-radius: 5px;
+}
+
 /* ── loading veil ────────────────────────────────────────────────────*/
 .veil {
   position: fixed; inset: 0; z-index: 60;
@@ -283,11 +438,35 @@ html, body {
 
 /* ── responsive ──────────────────────────────────────────────────────*/
 @media (max-width: 760px) {
+  :root { --hud-gap: 10px; }
   .brand__sub { display: none; }
   .hud--legend { display: none; }
-  .stat-row { flex-wrap: wrap; justify-content: flex-end; }
-  .stat { min-width: 62px; padding: 6px 9px 7px; }
+
+  /* The stat row wrapping to a second line pushed the map down and ate a
+     third of a portrait viewport. Keep one row and drop the two stats that
+     the legend and the map itself already convey. */
+  .hud--top { flex-direction: column; gap: 10px; }
+  .stat-row { flex-wrap: nowrap; width: 100%; }
+  .stat { flex: 1; min-width: 0; padding: 6px 8px 7px; }
   .stat__val { font-size: 15px; }
+  .stat__key { font-size: 8.5px; letter-spacing: .1em; }
+  .stat:nth-child(n+4) { display: none; }
+
+  .brand { order: -1; }
+
+  /* Filters sit directly above the footer and scroll horizontally rather
+     than wrapping into a block that covers the map. */
+  .hud--filters { right: var(--hud-gap); bottom: calc(var(--hud-gap) + 20px); gap: 6px; }
+  .filter-group {
+    flex-wrap: nowrap; overflow-x: auto; max-width: 100%;
+    scrollbar-width: none; padding-bottom: 1px;
+  }
+  .filter-group::-webkit-scrollbar { display: none; }
+  .chip { flex: none; padding: 5px 10px; font-size: 10px; }
+
+  .hud--foot { font-size: 8.5px; letter-spacing: .06em; }
+  .foot__note { display: none; }
+
   .card {
     top: auto; bottom: 0; right: 0; left: 0;
     width: auto; max-width: none;
