@@ -58,6 +58,8 @@ export function createMap(canvas, { onViewChange } = {}) {
   let interacting = false;      // true mid-gesture → cheap render
   let settleTimer = 0;
   let highlight = new Set();    // atlas country names to tint
+  let links = [];               // [{ from, to }] site pairs
+  let linkFocus = null;         // when set, only its links stay lit
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -166,6 +168,7 @@ export function createMap(canvas, { onViewChange } = {}) {
 
       drawHighlight(t);
       drawCoast(t);
+      drawLinks();
     }
     ctx.restore();
 
@@ -277,6 +280,37 @@ export function createMap(canvas, { onViewChange } = {}) {
     ctx.stroke();
   }
 
+  /* 8 · links — great circles, not straight screen lines.
+
+     A straight line between two projected points is wrong twice over: it is
+     not the path anything actually takes, and on a pseudocylindrical
+     projection it visibly diverges from the true route at high latitudes.
+     Feeding a LineString of interpolated waypoints through geoPath gets the
+     correct curve AND correct antimeridian clipping for free — a link from
+     Tokyo to Seattle breaks cleanly at the page edge instead of drawing a
+     wrong-way line straight across the map. */
+  function drawLinks() {
+    if (!links.length) return;
+
+    const dim = linkFocus ? 0.25 : 1;
+    for (const l of links) {
+      const lit = !linkFocus ||
+        l.from.id === linkFocus.id || l.to.id === linkFocus.id;
+
+      ctx.beginPath();
+      path({
+        type: 'LineString',
+        coordinates: d3.range(0, 1.0001, 1 / 24).map(
+          d3.geoInterpolate([l.from.lng, l.from.lat], [l.to.lng, l.to.lat])),
+      });
+      ctx.lineWidth = lit && linkFocus ? 1.2 : 0.75;
+      ctx.strokeStyle = lit
+        ? (linkFocus ? THEME.linkLit : THEME.link)
+        : `rgba(94, 214, 235, ${(0.05 * dim).toFixed(3)})`;
+      ctx.stroke();
+    }
+  }
+
   /* 7 · country highlight */
   function drawHighlight(t) {
     if (!highlight.size) return;
@@ -363,6 +397,8 @@ export function createMap(canvas, { onViewChange } = {}) {
     setGeo(g) { geo = g; render(); },
     setProjection(key) { setProjection(key); render(); },
     setHighlight(names) { highlight = new Set(names || []); render(); },
+    setLinks(list) { links = list || []; render(); },
+    setLinkFocus(site) { linkFocus = site; render(); },
     resize() { resize(); render(); },
     render,
     easeTo,

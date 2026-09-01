@@ -68,6 +68,43 @@ export const SITES = [
   { id: 'AP-BKK-01', name: 'Chao Phraya',      city: 'Nakhon Ratchasima', country: 'Thailand',   region: 'APAC', lat: 14.979, lng: 102.098, status: 'ACTIVE',      metrics: { capacityGbps: 140, units: 10, uptime: 99.70, peers: 6  }, tags: [],                          commissioned: '2025-09' },
 ];
 
+/* ── Derived topology ───────────────────────────────────────────────────
+   Links every live site to the nearest 'anchor' site in its own region, by
+   great-circle distance. Derived rather than hand-listed so it stays
+   correct as sites are added or retired.
+
+   If your real fleet already has an explicit topology, replace this whole
+   function with a lookup over that field — the arc layer only needs
+   [{ from, to }] pairs of site objects. */
+export function deriveLinks(sites) {
+  const anchors = sites.filter(s => s.tags.includes('anchor') && s.status !== 'PLANNED');
+  const links = [];
+
+  for (const s of sites) {
+    if (s.status === 'PLANNED' || s.tags.includes('anchor')) continue;
+    const pool = anchors.filter(a => a.region === s.region);
+    if (!pool.length) continue;
+
+    // Great-circle distance, not Euclidean on lat/lng — the latter is wrong
+    // by up to a factor of two at high latitudes and wraps badly near ±180°.
+    let best = null, bestD = Infinity;
+    for (const a of pool) {
+      const d = haversine(s, a);
+      if (d < bestD) { bestD = d; best = a; }
+    }
+    if (best) links.push({ from: s, to: best });
+  }
+  return links;
+}
+
+function haversine(a, b) {
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const h = Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
 /* ── Field access ───────────────────────────────────────────────────────
    Resolves the dotted paths used by ENCODING ('metrics.capacityGbps'). */
 export function readField(obj, path) {

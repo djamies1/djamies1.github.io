@@ -78,6 +78,9 @@ export const THEME = {
   graticuleAxis:   'rgba(120, 168, 214, 0.15)',    // equator + prime meridian
   sphereEdge:      'rgba(94, 214, 235, 0.22)',
 
+  link:            'rgba(94, 214, 235, 0.20)',     // ambient topology
+  linkLit:         'rgba(34, 211, 238, 0.62)',     // links touching the selection
+
   highlightFill:   'rgba(34, 211, 238, 0.09)',     // selected country
   highlightStroke: 'rgba(34, 211, 238, 0.45)',
 };

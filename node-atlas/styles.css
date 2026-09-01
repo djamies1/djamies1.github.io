@@ -96,6 +96,32 @@ html, body {
 .node.is-dimmed { opacity: .28; }
 .node.is-selected .node__halo { opacity: .42; }
 
+/* Reveal: markers come online west→east.
+
+   Split across two elements on purpose. The scale runs on .node__dot, never
+   on .node — the group's transform carries the marker's POSITION, so
+   animating transform there would fling every dot to the origin. The fade
+   runs on .node so it covers the halo too.
+
+   `backwards` rather than `both`: the halo rests at opacity .10, so an
+   animation that ends at `opacity: 1` would leave it stuck four times too
+   bright. Filling backwards applies the start frame during the delay and
+   then hands control back to the stylesheet. */
+@keyframes node-fade { from { opacity: 0; } }
+@keyframes node-pop  { from { transform: scale(.2); } }
+
+body.is-live .node {
+  animation: node-fade .42s ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 11ms + 120ms);
+}
+
+body.is-live .node__dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: node-pop .42s cubic-bezier(.2,.8,.3,1) backwards;
+  animation-delay: calc(var(--i, 0) * 11ms + 120ms);
+}
+
 /* Ambient pulse on live sites, staggered so the fleet breathes rather than
    blinking in unison. Its own element — see the note above .node. */
 .node__pulse { fill: none; stroke: var(--c); stroke-width: 1.2; opacity: 0; }

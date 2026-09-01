@@ -12,6 +12,7 @@
 
 import { REGIONS } from './config.js';
 import { applyFilter } from './ui.js';
+import { deriveLinks } from './data.js';
 
 export function createState(sites, map, overlay, ui) {
   let mode = 'WORLD';
@@ -27,6 +28,10 @@ export function createState(sites, map, overlay, ui) {
     ui.renderStats(list);
     ui.renderLegend(list, overlay.sizeScale);
     overlay.setVisible(list);
+    // Links are derived from the FILTERED set, so filtering to one region
+    // shows that region's topology rather than arcs trailing off to
+    // anchors that are no longer on screen.
+    map.setLinks(deriveLinks(list));
     // Panels have just resized, so refresh the label keep-out rects before
     // the next layout pass.
     overlay.setObstacles(ui.obstacles());
@@ -36,7 +41,12 @@ export function createState(sites, map, overlay, ui) {
     const token = ++camToken;
     filter = next;
 
-    if (selected) { selected = null; overlay.setSelected(null); ui.closeCard(); }
+    if (selected) {
+      selected = null;
+      overlay.setSelected(null);
+      map.setLinkFocus(null);
+      ui.closeCard();
+    }
 
     syncChrome();
 
@@ -59,6 +69,7 @@ export function createState(sites, map, overlay, ui) {
     mode = 'SITE_DETAIL';
     selected = site;
     overlay.setSelected(site);
+    map.setLinkFocus(site);
     ui.hideTooltip();
     ui.openCard(site);
     overlay.setObstacles(ui.obstacles());
@@ -81,6 +92,7 @@ export function createState(sites, map, overlay, ui) {
 
     selected = null;
     overlay.setSelected(null);
+    map.setLinkFocus(null);
     ui.closeCard();
     overlay.setObstacles(ui.obstacles());
 

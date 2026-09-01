@@ -40,7 +40,9 @@ export function createOverlay(svg, map, sites, handlers = {}) {
 
   const nodes = new Map();      // id → { site, root, dot, ring }
 
-  sites.forEach((site, i) => {
+  // West→east so the reveal sweeps across the map like a terminator line
+  // rather than everything appearing at once.
+  [...sites].sort((a, b) => a.lng - b.lng).forEach((site, i) => {
     const st = STATUS[site.status] || STATUS.PLANNED;
     const r = sizeScale(readField(site, ENCODING.sizeBy.field) || 0);
 
@@ -53,6 +55,9 @@ export function createOverlay(svg, map, sites, handlers = {}) {
     // Desynchronise the ambient pulse so the fleet breathes instead of
     // blinking in unison. Irrational multiplier → no visible grouping.
     g.style.setProperty('--delay', `${((i * 0.618) % 1 * 3.4).toFixed(2)}s`);
+    // Reveal order sweeps west→east so the fleet appears to come online
+    // across the map rather than all at once.
+    g.style.setProperty('--i', String(i));
 
     // Pulse and halo are SEPARATE elements on purpose. Sharing one circle
     // means the keyframes own its opacity, so :hover can never brighten it —
