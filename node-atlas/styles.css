@@ -270,6 +270,10 @@ body.is-live .node__dot {
 
 .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* ── projection picker ───────────────────────────────────────────────*/
+.hud--proj { right: var(--hud-gap); top: calc(var(--hud-gap) + 62px); }
+.chip--sm { padding: 5px 9px; font-size: 10px; letter-spacing: .06em; }
+
 /* ── legend ──────────────────────────────────────────────────────────*/
 /* Empty HUD panels would otherwise render as floating empty boxes before
    the data populates them. */

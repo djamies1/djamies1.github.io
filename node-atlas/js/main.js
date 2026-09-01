@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════════════════════ */
 
 import { SITES } from './data.js';
-import { ATLAS_NAME_MAP } from './config.js';
+import { ATLAS_NAME_MAP, PROJECTIONS } from './config.js';
 import { loadGeo, auditNames } from './geo.js';
 import { createMap } from './map.js';
 import { createOverlay } from './overlay.js';
@@ -33,6 +33,13 @@ const overlay = createOverlay(svg, map, SITES, {
 const ui = createUI(SITES, {
   onFilter: f => state.setFilter(f),
   onClose: () => state.deselect(),
+  onProjection: async key => {
+    await map.setProjection(key);
+    overlay.setObstacles(ui.obstacles());
+    overlay.refresh();
+    document.querySelector('.foot__note').textContent =
+      `${PROJECTIONS[key].label} projection · Natural Earth 1:50m`;
+  },
 });
 
 map.resize();
@@ -68,6 +75,7 @@ window.addEventListener('resize', () => {
   map.setGeo(geo);
 
   ui.renderFilters();
+  ui.renderProjections();
   state.syncChrome();
   overlay.setObstacles(ui.obstacles());
   overlay.refresh();

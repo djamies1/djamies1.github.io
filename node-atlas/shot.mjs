@@ -120,6 +120,27 @@ ok('50m tier active when zoomed',
   await page.evaluate(() => !!window.__atlas.geo.fine));
 await page.screenshot({ path: `${OUT}/04-zoom.png` });
 
+
+// ── projections ──────────────────────────────────────────────────────
+for (const [key, label] of [['naturalEarth','Natural Earth II'],['robinson','Robinson'],['orthographic','Globe']]) {
+  await page.locator(`.chip[data-proj="${key}"]`).click();
+  await page.waitForTimeout(900);
+  const shown = await page.locator('.node:not(.is-off)').count();
+  ok(`${label} renders sites`, shown > 0, `${shown} visible`);
+  await page.screenshot({ path: `${OUT}/07-proj-${key}.png` });
+}
+// Globe must hide the far side rather than drawing markers through the earth.
+const hidden = await page.locator('.node.is-off').count();
+ok('globe culls far-side sites', hidden > 5, `${hidden} culled`);
+// Spin it and confirm the culled set changes.
+await page.evaluate(() => window.__atlas.map.easeTo([140, 20], 1, { ms: 0 }));
+await page.waitForTimeout(700);
+const hidden2 = await page.locator('.node.is-off').count();
+ok('globe rotation changes visibility', hidden2 !== hidden, `${hidden} -> ${hidden2}`);
+await page.screenshot({ path: `${OUT}/08-globe-apac.png` });
+await page.locator('.chip[data-proj="equalEarth"]').click();
+await page.waitForTimeout(800);
+
 // ── mobile ───────────────────────────────────────────────────────────
 const m = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 await m.goto(URL, { waitUntil: 'networkidle' });

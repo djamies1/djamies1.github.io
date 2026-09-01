@@ -60,6 +60,7 @@ export function createMap(canvas, { onViewChange } = {}) {
   let highlight = new Set();    // atlas country names to tint
   let links = [];               // [{ from, to }] site pairs
   let linkFocus = null;         // when set, only its links stay lit
+  let rotation = [-10, -12, 0]; // globe mode only
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -90,7 +91,19 @@ export function createMap(canvas, { onViewChange } = {}) {
     applyTransform();
   }
 
+  function isGlobe() { return PROJECTIONS[projKey].kind === 'globe'; }
+
   function applyTransform() {
+    if (isGlobe()) {
+      // On a globe, dragging must SPIN the earth, not slide it around the
+      // page. So the zoom transform contributes scale only, the projection
+      // stays centred, and rotation comes from its own drag handler.
+      projection
+        .scale(k0 * transform.k)
+        .translate([width / 2, height / 2])
+        .rotate(rotation);
+      return;
+    }
     projection
       .scale(k0 * transform.k)
       .translate([transform.x + t0[0] * transform.k, transform.y + t0[1] * transform.k]);
@@ -107,6 +120,10 @@ export function createMap(canvas, { onViewChange } = {}) {
   /* ── zoom ────────────────────────────────────────────────────────────*/
   const zoom = d3.zoom()
     .scaleExtent(VIEW.zoomExtent)
+    // In globe mode let the wheel through for scale but keep pointer drags
+    // for the rotation handler — otherwise both gestures fire at once and
+    // the globe slides and spins simultaneously.
+    .filter(ev => (isGlobe() ? ev.type === 'wheel' : !ev.button))
     .on('start', () => { interacting = true; })
     .on('zoom', ev => {
       transform = ev.transform;
@@ -118,6 +135,27 @@ export function createMap(canvas, { onViewChange } = {}) {
       interacting = false;
       scheduleSettle();
     });
+
+  /* Globe rotation. Two-axis (yaw/pitch) rather than full versor dragging:
+     versor keeps the grabbed point exactly under the cursor, which matters
+     for a globe you explore, but this is a flat-map-first tool where the
+     globe is an alternate view. Latitude is clamped so the pole can't roll
+     past vertical and leave the map upside down. */
+  const rotateDrag = d3.drag()
+    .on('start', () => { interacting = true; })
+    .on('drag', ev => {
+      if (!isGlobe()) return;
+      const k = 90 / (k0 * transform.k);      // degrees per pixel at this scale
+      rotation = [
+        rotation[0] + ev.dx * k,
+        Math.max(-88, Math.min(88, rotation[1] - ev.dy * k)),
+        0,
+      ];
+      applyTransform();
+      render();
+      onViewChange?.(api);
+    })
+    .on('end', () => { interacting = false; scheduleSettle(); });
 
   function scheduleSettle() {
     clearTimeout(settleTimer);
@@ -334,6 +372,25 @@ export function createMap(canvas, { onViewChange } = {}) {
     const sel = d3.select(canvas);
     const k = Math.max(VIEW.zoomExtent[0], Math.min(VIEW.zoomExtent[1], targetK));
 
+    // On a globe, "go to a place" means spin it under the viewer, not slide
+    // the page. Rotation and scale are tweened together, then d3.zoom's own
+    // state is resynced so the next wheel event starts from the right place.
+    if (isGlobe()) {
+      const ri = d3.interpolate(rotation, [-lngLat[0], -lngLat[1], 0]);
+      const ki = d3.interpolate(transform.k, k);
+      return sel.transition()
+        .duration(reduced ? 0 : ms)
+        .ease(d3.easeCubicInOut)
+        .tween('globe', () => t => {
+          rotation = ri(t);
+          transform = d3.zoomIdentity.scale(ki(t));
+          applyTransform(); render(); onViewChange?.(api);
+        })
+        .end()
+        .then(() => { sel.call(zoom.transform, d3.zoomIdentity.scale(k)); })
+        .catch(() => {});
+    }
+
     // Where the point sits under the identity transform…
     const saveT = transform;
     transform = d3.zoomIdentity;
@@ -354,8 +411,26 @@ export function createMap(canvas, { onViewChange } = {}) {
       .catch(() => {});   // interrupted by a newer transition — expected
   }
 
+  const HOME_ROTATION = [-10, -12, 0];
+
   function reset(ms = 900) {
-    return d3.select(canvas).transition()
+    const sel = d3.select(canvas);
+    if (isGlobe()) {
+      const ri = d3.interpolate(rotation, HOME_ROTATION);
+      const ki = d3.interpolate(transform.k, 1);
+      return sel.transition()
+        .duration(reduced ? 0 : ms)
+        .ease(d3.easeCubicInOut)
+        .tween('globe', () => t => {
+          rotation = ri(t);
+          transform = d3.zoomIdentity.scale(ki(t));
+          applyTransform(); render(); onViewChange?.(api);
+        })
+        .end()
+        .then(() => { sel.call(zoom.transform, d3.zoomIdentity); })
+        .catch(() => {});
+    }
+    return sel.transition()
       .duration(reduced ? 0 : ms)
       .ease(d3.easeCubicInOut)
       .call(zoom.transform, d3.zoomIdentity)
@@ -395,7 +470,26 @@ export function createMap(canvas, { onViewChange } = {}) {
     },
 
     setGeo(g) { geo = g; render(); },
-    setProjection(key) { setProjection(key); render(); },
+
+    /* Switching projection re-lays-out the entire map, so there is no
+       meaningful in-between frame to animate toward. Interpolating
+       projection parameters is possible but fiddly and looks like a bug
+       mid-morph; a short dip to black reads as a deliberate cut. */
+    async setProjection(key) {
+      if (key === projKey) return;
+      if (!reduced) {
+        canvas.style.transition = 'opacity 170ms ease';
+        canvas.style.opacity = '0';
+        await new Promise(r => setTimeout(r, 175));
+      }
+      transform = d3.zoomIdentity;
+      rotation = HOME_ROTATION.slice();
+      d3.select(canvas).call(zoom.transform, d3.zoomIdentity);
+      setProjection(key);
+      render();
+      onViewChange?.(api);
+      canvas.style.opacity = '1';
+    },
     setHighlight(names) { highlight = new Set(names || []); render(); },
     setLinks(list) { links = list || []; render(); },
     setLinkFocus(site) { linkFocus = site; render(); },
@@ -403,7 +497,9 @@ export function createMap(canvas, { onViewChange } = {}) {
     render,
     easeTo,
     reset,
-    attachZoom(target) { d3.select(target).call(zoom).on('dblclick.zoom', null); },
+    attachZoom(target) {
+      d3.select(target).call(zoom).call(rotateDrag).on('dblclick.zoom', null);
+    },
   };
 
   setProjection('equalEarth');

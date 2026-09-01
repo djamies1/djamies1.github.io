@@ -2,23 +2,46 @@
    UI — HUD chrome: stat row, filters, legend, tooltip, detail card.
    ═══════════════════════════════════════════════════════════════════════ */
 
-import { STATUS, REGIONS, REGION_LIST, ENCODING } from './config.js';
+import { STATUS, REGIONS, REGION_LIST, ENCODING, PROJECTIONS, DEFAULT_PROJECTION } from './config.js';
 import { readField } from './data.js';
 
 const fmt = new Intl.NumberFormat('en-US');
 
 export function createUI(sites, handlers = {}) {
-  const { onFilter, onSelect, onClose } = handlers;
+  const { onFilter, onSelect, onClose, onProjection } = handlers;
 
   const el = {
     stats:   document.getElementById('statRow'),
     filters: document.getElementById('filterBar'),
+    proj:    document.getElementById('projBar'),
     legend:  document.getElementById('legend'),
     tooltip: document.getElementById('tooltip'),
     card:    document.getElementById('card'),
   };
 
   let filter = { region: null, status: null };
+  let projection = DEFAULT_PROJECTION;
+
+  /* ── projection picker ───────────────────────────────────────────────
+     The globe is the same geoPath code path with a different projection —
+     which is the point worth noting when porting: one renderer covers both
+     the flat map and the globe, rather than two separate libraries. */
+  function renderProjections() {
+    el.proj.innerHTML = `
+      <div class="filter-group" role="group" aria-label="Projection">
+        ${Object.entries(PROJECTIONS).map(([k, v]) => `
+          <button class="chip chip--sm" data-proj="${k}"
+                  aria-pressed="${projection === k}">${v.label}</button>`).join('')}
+      </div>`;
+
+    el.proj.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        projection = btn.dataset.proj;
+        renderProjections();
+        onProjection?.(projection);
+      });
+    });
+  }
 
   /* ── stat row ────────────────────────────────────────────────────────*/
   function renderStats(list) {
@@ -160,7 +183,7 @@ export function createUI(sites, handlers = {}) {
      rather than hard-coding panel sizes. */
   function obstacles() {
     const out = [];
-    for (const node of [el.stats, el.filters, el.legend, el.card]) {
+    for (const node of [el.stats, el.filters, el.proj, el.legend, el.card]) {
       if (!node) continue;
       if (node === el.card && !node.classList.contains('is-on')) continue;
       // Visibility is tested via the rect, NOT offsetParent: offsetParent is
@@ -176,7 +199,7 @@ export function createUI(sites, handlers = {}) {
   }
 
   return {
-    renderStats, renderFilters, renderLegend,
+    renderStats, renderFilters, renderLegend, renderProjections,
     showTooltip, hideTooltip,
     openCard, closeCard,
     obstacles,
