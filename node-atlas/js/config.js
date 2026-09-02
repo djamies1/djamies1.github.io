@@ -56,30 +56,35 @@ export const DEFAULT_PROJECTION = 'equalEarth';
    styles.css mirrors the same values for the DOM chrome. One source of
    truth per surface; keep them in sync when restyling. */
 export const THEME = {
-  oceanInner:   '#0B1728',   // radial gradient centre
-  oceanOuter:   '#040810',   // …and rim. A flat ocean is the #1 tell of a
-                             // dashboard map; depth costs 4 lines of code.
-  land:         '#101D33',
-  landRim:      '#16273F',
+  // Value range is deliberately wide. The first cut of this palette sat in
+  // a narrow band — everything within a few percent luminance of everything
+  // else — which reads as tasteful and lands as flat. Deep shadow in the
+  // ocean rim gives the bloom something to bloom AGAINST.
+  oceanInner:   '#0D1D35',   // radial gradient centre
+  oceanOuter:   '#01040A',   // …and rim, near-black
+  land:         '#122443',
+  landRim:      '#1B3559',
 
   // Hillshade bands, painted lightest → darkest. On a DARK basemap these
   // are HIGHLIGHTS composited with 'screen', not multiply shadows — see
   // the note in map.js.
-  shade:        '#5E96CE',
-  shadeAlpha:   [0.10, 0.13, 0.17],
+  shade:        '#79B4E8',
+  shadeAlpha:   [0.13, 0.17, 0.22],
 
-  borderInner:  'rgba(120, 168, 214, 0.15)',   // country ↔ country
-  coast:        'rgba(94, 214, 235, 0.34)',    // land ↔ ocean
-  coastGlow:    'rgba(34, 211, 238, 0.055)',   // wide bloom pass
-  coastMid:     'rgba(34, 211, 238, 0.10)',    // narrow bloom pass
+  borderInner:  'rgba(130, 180, 224, 0.17)',   // country ↔ country
+  coast:        'rgba(130, 236, 255, 0.62)',   // land ↔ ocean
+  coastGlow:    'rgba(34, 211, 238, 0.085)',   // wide bloom pass
+  coastMid:     'rgba(34, 211, 238, 0.16)',    // narrow bloom pass
 
   graticuleFine:   'rgba(120, 168, 214, 0.052)',   // 10°
   graticuleCoarse: 'rgba(120, 168, 214, 0.088)',   // 30°
   graticuleAxis:   'rgba(120, 168, 214, 0.15)',    // equator + prime meridian
   sphereEdge:      'rgba(94, 214, 235, 0.22)',
 
-  link:            'rgba(94, 214, 235, 0.20)',     // ambient topology
-  linkLit:         'rgba(34, 211, 238, 0.62)',     // links touching the selection
+  link:            'rgba(94, 214, 235, 0.22)',     // ambient topology
+  linkLit:         'rgba(34, 211, 238, 0.72)',     // links touching the selection
+  particle:        '#4DE2FF',                      // arc traffic
+  particleLit:     '#8BF2FF',
 
   highlightFill:   'rgba(34, 211, 238, 0.09)',     // selected country
   highlightStroke: 'rgba(34, 211, 238, 0.45)',
@@ -126,6 +131,32 @@ export const VIEW = {
   hillshadeFade: { fadeFrom: 2.2, fadeTo: 4.5 },
   settleDelay: 130,        // ms of quiet before the crisp re-render
   maxPixelRatio: 1.75,     // single biggest GPU saving on high-DPI laptops
+};
+
+/* ── FX layer ───────────────────────────────────────────────────────────
+   Everything that repaints per frame. Tune the wow here. */
+export const FX = {
+  particles: 3,             // per ambient link
+  particlesFocus: 6,        // per link touching the selection
+  baseSpeed: 0.06,          // fraction of the arc traversed per second
+  bloomAlpha: 0.6,          // wide marker halo
+  coreAlpha: 0.8,           // tight hot core
+  // Multiples of the ACTUAL marker radius. Keep coreRatio ≤ ~1 — a core
+  // wider than the dot blows out around it and the marker reads as a hole
+  // in the middle of its own glow.
+  haloRatio: 5.5,
+  coreRatio: 0.95,
+  nightBoost: 0.55,         // extra bloom at local midnight
+
+  terminator: true,
+  // Concentric night caps, [degrees from antipode, alpha]. Stacking them
+  // darkens toward local midnight and softens the terminator edge without
+  // needing a gradient, and it stays correct under every projection.
+  twilightBands: [[92, 0.16], [86, 0.15], [76, 0.14], [60, 0.12], [38, 0.10]],
+  // Darkening alone is invisible on an already-dark map; the dawn/dusk line
+  // is what actually makes the terminator read.
+  terminatorGlow: 'rgba(255, 150, 60, 0.10)',
+  terminatorLine: 'rgba(255, 190, 120, 0.30)',
 };
 
 /* ── Regions ────────────────────────────────────────────────────────────

@@ -9,8 +9,10 @@ import { createMap } from './map.js';
 import { createOverlay } from './overlay.js';
 import { createUI } from './ui.js';
 import { createState } from './state.js';
+import { createFx } from './fx.js';
 
 const canvas = document.getElementById('basemap');
+const fxCanvas = document.getElementById('fx');
 const svg = document.getElementById('overlay');
 const veil = document.getElementById('veil');
 
@@ -42,6 +44,16 @@ const ui = createUI(SITES, {
   },
 });
 
+/* The FX canvas repaints every frame; the basemap does not. That split is
+   what lets the basemap stay expensive (hillshade, 50m coastlines) while
+   bloom and arc traffic still run at 60fps. */
+const fx = createFx(fxCanvas, map, {
+  getSites: () => state.visible(),
+  getLinks: () => state.links,
+  getFocus: () => state.selected,
+  getRadius: id => overlay.radiusOf(id),
+});
+
 map.resize();
 map.attachZoom(canvas);
 
@@ -65,9 +77,14 @@ document.addEventListener('keydown', e => {
 
 window.addEventListener('resize', () => {
   map.resize();
+  fx.resize();
   overlay.setObstacles(ui.obstacles());
   overlay.refresh();
 });
+
+// Stop burning frames on a tab nobody is looking at.
+document.addEventListener('visibilitychange', () =>
+  document.hidden ? fx.stop() : fx.start());
 
 /* ── boot ─────────────────────────────────────────────────────────────*/
 (async function boot() {
@@ -82,6 +99,7 @@ window.addEventListener('resize', () => {
 
   veil.classList.add('is-gone');
   document.body.classList.add('is-live');
+  fx.start();
 
   await geo.ready;
   map.render();

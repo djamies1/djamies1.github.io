@@ -48,13 +48,52 @@ html, body {
 .stage { position: fixed; inset: 0; }
 
 .basemap,
+.fx,
 .overlay { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 .basemap { cursor: grab; touch-action: none; }
 .basemap:active { cursor: grabbing; }
 
-/* The overlay must not eat drags — only the markers inside it are hit-tested. */
+/* The FX canvas and the overlay must not eat drags — only the markers
+   inside the overlay are hit-tested. */
+.fx,
 .overlay { pointer-events: none; }
+
+/* ── atmosphere ──────────────────────────────────────────────────────
+   Vignette + film grain, above everything. Both are pure CSS so they cost
+   no per-frame JavaScript, and the grain is an inline SVG turbulence data
+   URI rather than an image file — the page still makes zero requests. */
+.atmos { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+
+.atmos::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 78% 68% at 50% 46%,
+              transparent 42%, rgba(0, 2, 8, .30) 78%, rgba(0, 2, 8, .62) 100%);
+}
+
+/* Grain breaks up the large flat gradients — without it, a dark map on a
+   cheap panel shows visible colour banding across the ocean. */
+.atmos::after {
+  content: '';
+  position: absolute; inset: -50%;
+  opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-drift 7s steps(6) infinite;
+}
+
+@keyframes grain-drift {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-3%, 2%); }
+  40%  { transform: translate(2%, -3%); }
+  60%  { transform: translate(-2%, -2%); }
+  80%  { transform: translate(3%, 1%); }
+  100% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atmos::after { animation: none; }
+}
 
 /* ── nodes ───────────────────────────────────────────────────────────*/
 /* Only .node__hit is interactive. The pulse ring grows to several times the
@@ -72,9 +111,13 @@ html, body {
   transition: opacity .2s ease;
 }
 
+/* The resting glow now comes from the FX canvas underneath (real additive
+   bloom), so this SVG disc is only a hover/selection affordance. Leaving it
+   visible at rest would lay a flat, non-additive disc on top of the bloom
+   and mute exactly the effect it used to stand in for. */
 .node__halo {
   fill: var(--c);
-  opacity: .10;
+  opacity: 0;
   transition: opacity .22s ease;
 }
 

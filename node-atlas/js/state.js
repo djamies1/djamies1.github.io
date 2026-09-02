@@ -20,6 +20,7 @@ export function createState(sites, map, overlay, ui) {
   let selected = null;
   let prior = null;
   let camToken = 0;
+  let links = [];
 
   function visible() { return applyFilter(sites, filter); }
 
@@ -31,7 +32,8 @@ export function createState(sites, map, overlay, ui) {
     // Links are derived from the FILTERED set, so filtering to one region
     // shows that region's topology rather than arcs trailing off to
     // anchors that are no longer on screen.
-    map.setLinks(deriveLinks(list));
+    links = deriveLinks(list);
+    map.setLinks(links);
     // Panels have just resized, so refresh the label keep-out rects before
     // the next layout pass.
     overlay.setObstacles(ui.obstacles());
@@ -111,6 +113,7 @@ export function createState(sites, map, overlay, ui) {
     get mode() { return mode; },
     get selected() { return selected; },
     get filter() { return filter; },
+    get links() { return links; },
     visible,
     setFilter, select, deselect, syncChrome,
   };

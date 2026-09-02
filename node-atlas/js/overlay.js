@@ -226,6 +226,11 @@ export function createOverlay(svg, map, sites, handlers = {}) {
     },
 
     sizeScale,
+    /* Current on-screen radius, including the viewport scale. The FX bloom
+       reads this so the glow is sized FROM the marker; deriving it
+       separately let the "core" grow to 2.4× the dot, which blew out around
+       it and made the marker read as a hollow ring. */
+    radiusOf: id => nodes.get(id)?.r ?? 4,
     nodeCount: () => nodes.size,
   };
 }

@@ -42,7 +42,8 @@ the wrong architecture — switch to MapLibre + a self-hosted `.pmtiles` extract
 | `js/config.js` | **Port surface.** Encoding, status vocabulary, palette, projections, frame, regions |
 | `js/data.js` | Site schema + 48 dummy sites, `deriveLinks()`, field helpers |
 | `js/geo.js` | Loads vendored TopoJSON/hillshade, builds meshes, audits country names |
-| `js/map.js` | Canvas renderer: all basemap layers, projection, zoom, globe rotation, camera |
+| `js/map.js` | Static canvas renderer: basemap layers, projection, zoom, globe rotation, camera |
+| `js/fx.js` | **Per-frame canvas**: bloom, arc traffic, day/night terminator, limb glow |
 | `js/labels.js` | Greedy label collision solver |
 | `js/overlay.js` | SVG markers + labels, hit-target sizing |
 | `js/ui.js` | Stat row, filters, projection picker, legend, tooltip, detail card |
@@ -102,36 +103,53 @@ fleet has a real one, replace that function; the arc layer only needs
    cost); markers and labels in SVG (CSS transitions, `:hover`, keyboard focus,
    real a11y semantics — all things you'd hand-roll against a canvas hit-test).
 
-2. **The map is clipped to a latitude band** (`FRAME`, −58…84), not the full
+2. **Static basemap and per-frame FX are separate canvases.** This is what
+   lets the basemap stay expensive. Hillshade, 50m coastlines and relief are
+   painted once on settle; bloom, arc traffic and the terminator repaint at
+   60fps on a second canvas above it. Trying to run both on one canvas means
+   either dropping frames or dropping the relief.
+
+   Stacking order is `basemap → fx → svg overlay → .atmos`. Markers are SVG
+   *above* the bloom that belongs to them, which is what lets a marker stay
+   a sharp, hit-testable, accessible DOM node while appearing to emit light.
+
+3. **Everything luminous composites with `'lighter'` (additive).** That is
+   the difference between light and paint: overlapping glows get brighter
+   and shift toward white, as real light does, instead of averaging into a
+   flat wash under normal alpha. Glows are pre-rendered radial-gradient
+   sprites cached per colour+radius — building a gradient per marker per
+   frame is the allocation churn that would cost you the frame budget.
+
+4. **The map is clipped to a latitude band** (`FRAME`, −58…84), not the full
    sphere. Antarctica occupies about the bottom third of an unclipped world map
    and holds no fleet; cutting it renders every other continent ~35% larger in
    the same viewport. Equal Earth is pseudocylindrical (straight parallels), so
    the clip yields clean horizontal edges and curved sides — an atlas plate, not
    a crop.
 
-3. **Equal Earth by default.** Equal-area, so a site in Norway and a site in
+5. **Equal Earth by default.** Equal-area, so a site in Norway and a site in
    Kenya carry the same visual weight, with correct continental proportions.
    Web Mercator would be the worst available choice for a world thematic map.
 
-4. **Line hierarchy is three separate passes** — coastline, internal borders,
+6. **Line hierarchy is three separate passes** — coastline, internal borders,
    graticule — each its own weight and alpha. Coastline and borders come from
    *separate* `topojson.mesh` calls with `(a,b) => a === b` / `a !== b`. A single
    mesh strokes every shared border twice and looks muddy.
 
-5. **Labels drop rather than overlap.** Greedy solver, six candidate slots,
+7. **Labels drop rather than overlap.** Greedy solver, six candidate slots,
    ordered by the size metric so the most significant site wins a contested
    position. If nothing is clear, the label is dropped — the dot stays and hover
    still gives the name. Deterministic, so labels never shimmer between renders.
    It runs on *settled* views only; mid-drag it would re-measure and re-collide
    everything.
 
-6. **One state machine owns the camera.** `WORLD → REGION_FOCUS`, with
+8. **One state machine owns the camera.** `WORLD → REGION_FOCUS`, with
    `SITE_DETAIL` reachable from either (it snapshots the prior state and
    restores on close). Every transition bumps `camToken`; delayed callbacks
    check it before acting. This is what makes rapid filter-clicking safe, and is
    carried over from the `leo-gateways` globe.
 
-7. **The globe is a projection swap, not a second renderer.** `geoOrthographic`
+9. **The globe is a projection swap, not a second renderer.** `geoOrthographic`
    goes through the same `geoPath`, the same layer stack, the same label solver.
    Worth knowing if you currently run globe.gl for a globe and something else
    for a flat map — this collapses both into one code path.
@@ -189,6 +207,21 @@ fleet has a real one, replace that function; the arc layer only needs
   the label budget drops to 9 on narrow screens — the solver won't overlap, but
   on a small viewport the empty margins around a postage-stamp map are still
   "free" space it will happily fill.
+
+- **Bloom must never outshine its source.** Size the glow FROM the actual
+  marker radius, not from a parallel formula. Deriving it independently let
+  the "hot core" grow to 2.4× the dot; it blew out around the marker and the
+  marker read as a hole in the middle of its own glow. Keep `FX.coreRatio`
+  at or below ~1.
+
+- **Clip the FX canvas to the map plate.** The terminator is a full 90°
+  spherical cap, so unclipped it cheerfully draws across the empty
+  background outside the map. `map.clipShape()` exists for this. The limb
+  glow is the deliberate exception — it is atmosphere *beyond* the edge.
+
+- **Darkening a dark map is invisible.** The night side alone barely
+  registered; what makes the terminator read is the warm dawn/dusk line
+  drawn at the 90° boundary.
 
 - **Clamp `devicePixelRatio`** to ~1.75 on the canvas.
 

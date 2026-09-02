@@ -446,6 +446,10 @@ export function createMap(canvas, { onViewChange } = {}) {
     get size() { return { width, height }; },
     get isInteracting() { return interacting; },
     get isNarrow() { return width < VIEW.narrowWidth; },
+    /* The map plate. The FX canvas clips to this too — without it the
+       terminator circle, which is a full 90° spherical cap, draws happily
+       across the empty background outside the map. */
+    clipShape: () => extentShape(),
     /* One factor everything screen-sized multiplies by, so markers, hit
        targets and label budget all shrink together on a small viewport. */
     get uiScale() {
