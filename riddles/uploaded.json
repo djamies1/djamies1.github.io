@@ -4872,5 +4872,28 @@
     "answer": "A bell.",
     "uploaded_at": "2026-11-20T22:27:36Z",
     "publish_at": "2026-11-21T10:25:57.000Z"
+  },
+  "rdl_0637": {
+    "youtube_id": "ic1N_y9zmZI",
+    "youtube_url": "https://www.youtube.com/watch?v=ic1N_y9zmZI",
+    "question": "What is that which, supposing it's greatest breadth to be four inches, length nine inches, and depth three inches and contains a solid foot?",
+    "answer": "A shoe.",
+    "uploaded_at": "2026-11-21T21:17:02Z"
+  },
+  "rdl_0638": {
+    "youtube_id": "SfMG3B2x1vI",
+    "youtube_url": "https://www.youtube.com/watch?v=SfMG3B2x1vI",
+    "question": "A triangle has sides of 13, 18 and 31 inches. What is the triangle's area?",
+    "answer": "Zero. The two shorter sides of a triangle, when added together (13+18=31), must be greater than the third or longest side (31) for it to be a triangle by definition. Therefore, the result would be two parallel lines with an area of 0.",
+    "uploaded_at": "2026-11-21T21:17:42Z",
+    "publish_at": "2026-11-22T03:16:26.000Z"
+  },
+  "rdl_0639": {
+    "youtube_id": "ND5q1pWKgvc",
+    "youtube_url": "https://www.youtube.com/watch?v=ND5q1pWKgvc",
+    "question": "When I asked her how old she was, she smiled and said cryptically: \"The day before yesterday I was 22, but next year I'll be 25.\" What is her birthday and when was the date of our conversation?",
+    "answer": "We conversed on January 1 and her birthday was on December 31. So, the day before yesterday on Dec. 30th she was 22 and he turned 23 on Dec. 31. So her next birthday, when she turns 24, would be Dec. 31 of the same year the question was asked. However, next years birthday would be the following year on Dec. 31, when she would be 25.",
+    "uploaded_at": "2026-11-21T21:18:20Z",
+    "publish_at": "2026-11-22T09:16:26.000Z"
   }
 }
