@@ -9,7 +9,7 @@
   --paper-3: oklch(89.5% 0.022 78);
   --ink: oklch(22.5% 0.018 255);
   --ink-2: oklch(41% 0.02 255);
-  --ink-3: oklch(55% 0.018 255);
+  --ink-3: oklch(49% 0.018 255);
   --line: oklch(83% 0.02 78);
   --hivis: oklch(66% 0.195 44);
   --hivis-ink: oklch(51% 0.17 40);
@@ -571,3 +571,13 @@ table.entries, table.answers, table.book, table.cmp { width: 100%; border-collap
   .steps > li::before, .cert-row.featured a { background: none !important; color: #000 !important; border: 2px solid #000; }
   .block { margin-bottom: 1.5rem; break-inside: avoid-page; }
 }
+
+/* finder */
+.finder { margin: var(--s6) 0 var(--s4); padding: var(--s5); background: var(--ink); color: var(--paper); border-radius: 10px; }
+.finder h2 { font-size: 1.4rem; margin-bottom: var(--s4); }
+.finder-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--s2); }
+.finder-list a { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 56px; padding: var(--s2) var(--s4); border-radius: 6px; background: oklch(30% 0.02 255); text-decoration: none; font-weight: 700; color: var(--paper); transition: background-color 0.2s var(--ease), transform 0.2s var(--ease); }
+.finder-list a:hover { background: var(--hivis); color: var(--ink); }
+.finder-list a:focus-visible { outline-color: var(--hivis); }
+.checklist.cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); column-gap: var(--s4); }
+.steps-h { font-size: 1.05rem; font-stretch: 115%; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-2); margin-bottom: var(--s4); }

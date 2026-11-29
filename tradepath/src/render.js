@@ -87,7 +87,7 @@ const SUBNAV = [
   ['exam/', 'The exam'], ['study/', 'Study'], ['tools/', 'Tools'], ['help/', 'Help'],
 ];
 
-export function layout({ path, title, description, body, wa = false, noindex = false, scripts = [] }) {
+export function layout({ path, title, description, body, wa = false, noindex = false, scripts = [], jsonld = null }) {
   const canonical = SITE + u(path);
   const subnav = wa ? `<nav class="subnav" aria-label="Washington plumbing"><div class="subnav-in">
       <span class="subnav-label">WA Plumbing</span>
@@ -117,6 +117,7 @@ export function layout({ path, title, description, body, wa = false, noindex = f
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="${u('assets/styles.css')}">
+  ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\u003c')}</script>` : ''}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -248,6 +249,21 @@ export function pageOverview() {
   ${waSteps(3)}
   <h1 class="page-h">Washington plumbing: pick your path</h1>
   <p class="lede">Everyone starts with a trainee card and banks hours. Where you stop depends on the work you want to do.</p>
+  <section class="finder" aria-labelledby="finder-h">
+    <h2 id="finder-h">Where are you right now?</h2>
+    <ul class="finder-list">
+      ${[
+        ['start/', 'Not in the trade yet'],
+        ['hours/', 'Trainee, banking hours'],
+        ['exam/#signup', 'Ready to sign up for the test'],
+        ['help/failed-a-part/', 'Failed part of the test'],
+        ['help/passed/', 'Just passed'],
+        ['beyond/', 'Licensed — what&#39;s next?'],
+        ['help/moving-to-wa/', 'Licensed in another state'],
+      ].map(([h, l]) => `<li><a href="${W(h)}">${l}${arrow}</a></li>`).join('')}
+    </ul>
+  </section>
+  <h2 class="minor-h">Every card, by hours</h2>
   ${hoursTape()}
   <p class="tape-cta"><a class="more" href="${W('tools/hours-tracker/')}">Track your own hours on this tape ${arrow}</a></p>
 
@@ -562,13 +578,15 @@ export function pageHelp(h) {
     <h1>${esc(h.q)}</h1>
     <p class="lede">${esc(h.intro)}</p>
   </header>
+  <h2 class="steps-h">What to do</h2>
   ${steps(h.steps)}
   ${h.watch ? `<div class="warn"><h3>Watch out</h3>${list(h.watch, '')}</div>` : ''}
   ${h.cost ? costTable(h.cost, 'What a retake costs') : ''}
   ${h.tool ? `<div class="panel tool-cta"><h2>Plan your retake</h2><p>Put in your test date and get your earliest retake date, deadlines, and cost — plus a calendar reminder.</p><p><a class="btn" href="${W('tools/' + h.tool + '/')}">Open the retake planner ${arrow}</a></p></div>` : ''}
   ${h.id === 'no-help-at-work' ? `<section class="block"><h2>The sign-up steps</h2>${steps(WA.signup)}</section>` : ''}
   ${sourcesBlock(h.sources)}`;
-  return layout({ path: `plumbing/wa/help/${h.id}/`, wa: true, title: `${h.q} — Washington plumbing · TradePath`, description: `${h.short} ${h.intro}`.slice(0, 300), body });
+  const jsonld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: `${h.q} (Washington plumbing)`, acceptedAnswer: { '@type': 'Answer', text: `${h.intro} ${h.steps.map((st, i) => `${i + 1}. ${st.title}: ${st.body}`).join(' ')}` } }] };
+  return layout({ path: `plumbing/wa/help/${h.id}/`, wa: true, title: `${h.q} — Washington plumbing · TradePath`, description: `${h.short} ${h.intro}`.slice(0, 300), body, jsonld });
 }
 
 export function pageBeyond() {
@@ -611,6 +629,7 @@ export function pageBusiness() {
     <h1>Start your own plumbing business</h1>
     <p class="lede">${esc(b.intro)}</p>
   </header>
+  <h2 class="steps-h">The steps</h2>
   ${steps(b.steps)}
   <div class="note">${esc(b.note)}</div>
   ${costTable([['Plumbing contractor license (2 years)', WA.fees.contractor, 'L&I']], 'L&I fee', 'Plus your bond and insurance premiums, which vary.')}
@@ -659,6 +678,12 @@ export function pageStudy() {
       'Write your own flashcards in your own words. Writing them is half the studying.',
       '90 minutes for 100 questions is under a minute each. Skip anything that stalls you and come back.',
     ])}
+    <h3 class="method-h">Your chapter checklist</h3>
+    <p class="sub">Tick each one off when you've studied it. Saves on this device.</p>
+    <ul class="checklist cols" data-key="tp:wa:chapters" data-done="Every chapter done. Now practice timed.">
+      ${['1 · Administration', '2 · Definitions', '3 · General regulations', '4 · Plumbing fixtures & fittings', '5 · Water heaters', '6 · Water supply & distribution', '7 · Sanitary drainage', '8 · Indirect wastes', '9 · Vents', '10 · Traps & interceptors', '15', '16', '17', 'Washington amendments'].map((c, i) => `<li><label><input type="checkbox" data-i="${i}"><span>${/^\d/.test(c) ? 'Chapter ' + c : c}</span></label></li>`).join('')}
+    </ul>
+    <p class="check-status" aria-live="polite"></p>
   </section>
 
   <section class="block" id="p2">
