@@ -32,6 +32,16 @@ document.querySelectorAll('.checklist[data-key]').forEach((ul) => {
   update();
 });
 
+// Share: native share sheet on phones, copy link elsewhere.
+document.querySelectorAll('[data-share]').forEach((b) => {
+  b.hidden = false;
+  b.addEventListener('click', async () => {
+    const data = { title: document.title, url: location.href };
+    if (navigator.share) { try { await navigator.share(data); } catch { /* cancelled */ } return; }
+    try { await navigator.clipboard.writeText(location.href); b.textContent = 'Link copied — paste it in a text'; } catch { prompt('Copy this link:', location.href); }
+  });
+});
+
 // Print buttons.
 document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
 

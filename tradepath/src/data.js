@@ -325,6 +325,18 @@ export const WA_PLUMBING = {
         'Need to move your date? Call 855-340-3910 at least 2 days ahead. Voicemail and email don\'t count.',
         'Some L&I pages still show an old $189.80 fee. The current fee is $202.10 (since July 1, 2026).',
       ],
+      callPrep: [
+        'Your trainee certificate number (on your card).',
+        'The date of the test you failed, and your PSI score report.',
+        'Pen and paper — write down who you talked to and what they said.',
+      ],
+      callAsk: [
+        'How many hours do you have on file for me, and how many are commercial?',
+        'Are my 16 pre-test class hours on file?',
+        'Is my trainee card active?',
+        'Will you waive the parts I already passed? Until when?',
+        'Can I apply online, or should I mail the form?',
+      ],
       cost: [['L&I application', FEES.examApp], ['PSI — 1 part', FEES.psiPart], ['or PSI — all 3 parts', FEES.psiFull]],
       tool: 'retake-planner',
       sources: ['lniExam', 'examForm', 'psiBulletin', 'rcw', 'wac', 'wacFees'],

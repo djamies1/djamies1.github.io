@@ -36,6 +36,7 @@ function sourcesBlock(keys) {
   return `<footer class="sources">
     <p class="checked">Last checked <strong>${checked}</strong> against the official sources below. Rules and fees change — confirm with L&amp;I before you pay.</p>
     <ul>${keys.map((k) => `<li>${linkOut(k)}</li>`).join('')}</ul>
+    <p><button type="button" class="btn ghost share" data-share hidden>Send this page to someone</button></p>
     <p class="report">Something wrong or out of date? <a href="${u('about/#report')}">Tell us</a>.</p>
   </footer>`;
 }
@@ -374,15 +375,17 @@ export function pageCert(c) {
 
   ${hasExam ? `<section id="signup" class="block">
     <h2>How to sign up for the test</h2>
-    <p class="sub">The same steps for every Washington plumbing exam. You can do every one of them yourself.</p>
-    ${steps(WA.signup)}
+    ${c.signup ? steps(c.signup) : `<p class="sub">The same steps for every Washington plumbing exam. You can do every one of them yourself.</p>
+    ${steps(WA.signup)}`}
     <p class="btn-row"><a class="btn ghost" href="${W('exam/#day')}">Exam-day checklist</a> <a class="btn ghost" href="${W('test-centers/')}">Test center towns</a></p>
     ${isThreePart ? `<p class="sub">Failed before? <a href="${W('help/failed-a-part/')}">Here's how retakes work ${arrow}</a></p>` : ''}
   </section>` : ''}
 
   ${c.apply ? `<section id="apply" class="block"><h2>How to get it</h2>${list(c.apply)}<p>${linkOut('traineeForm')}</p></section>` : ''}
 
-  ${c.cost ? `<section id="cost" class="block">${costTable(c.cost, hasExam ? 'What it costs (first try)' : 'What it costs', c.costNote)}</section>` : ''}
+  ${c.cost ? `<section id="cost" class="block">${costTable(c.cost, hasExam ? 'What it costs (first try)' : 'What it costs', c.costNote)}
+    ${c.id === 'pl01' ? costTable([['Trainee card, 4 years at $60', WA.fees.trainee * 4, 'L&I'], ['L&I exam application', WA.fees.examApp, 'L&I'], ['PSI exam (all 3 parts)', WA.fees.psiFull, 'PSI'], ['Journey level certificate', WA.fees.cert, 'L&I']], 'The whole road, trainee to card', 'Minimum fees at current rates. Plus your classes (8 hours a year, 16 before the test, prices vary by provider), the code book, and any retakes. L&I fees change each July 1.') : ''}
+  </section>` : ''}
 
   ${c.keep ? `<section id="keep" class="block"><h2>Keeping it</h2>${list(c.keep)}</section>` : ''}
 
@@ -578,6 +581,11 @@ export function pageHelp(h) {
     <h1>${esc(h.q)}</h1>
     <p class="lede">${esc(h.intro)}</p>
   </header>
+  ${h.callPrep ? `<div class="callprep">
+    <div><h2>Before you call L&amp;I, have:</h2>${list(h.callPrep)}</div>
+    <div><h2>Ask them:</h2><ol class="asks">${h.callAsk.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>
+    ${contactBlock('lni')}
+  </div>` : ''}
   <h2 class="steps-h">What to do</h2>
   ${steps(h.steps)}
   ${h.watch ? `<div class="warn"><h3>Watch out</h3>${list(h.watch, '')}</div>` : ''}
