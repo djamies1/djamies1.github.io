@@ -104,12 +104,11 @@ section{position:relative}
 h3{font:400 clamp(30px,3.7vw,64px)/1.06 var(--disp);margin:.12em 0 .32em}
 .still .river::before,html:not(.js) .river::before{content:"";position:absolute;left:50%;top:0;bottom:12vh;width:3px;background:var(--ink)}
 
-.award{height:230vh;height:230svh}
-.stamp{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:0 var(--gut);color:var(--sheet)}
+.stamp{position:relative;min-height:128vh;min-height:128svh;display:flex;flex-direction:column;justify-content:center;padding:0 var(--gut);color:var(--sheet)}
 .stamp h2{font-size:clamp(54px,12.6vw,238px);line-height:.93}
 .stamp p{max-width:28em;margin:5vh 0 0 auto;font-size:clamp(18px,1.5vw,25px);line-height:1.5}
-.wet .stamp p{opacity:0;transition:opacity .9s .5s}.wet .award.struck .stamp p{opacity:1}
-.still .award,html:not(.js) .award{height:auto;background:var(--seal)}
+.wet .stamp p{opacity:0;transition:opacity .8s .15s}.wet .award.struck .stamp p{opacity:1}
+.still .award,html:not(.js) .award{background:var(--seal)}
 
 .places{padding:40vh var(--gut) 14vh}
 .places h2{max-width:9.4em}.places>.say{margin:6vh 0 0 auto;max-width:27em}
@@ -226,7 +225,7 @@ dialog :is(.v-nav,.v-close){opacity:0;transition:opacity .4s}.viewing dialog :is
   .life{padding-top:24svh}.name{position:static;width:34vw;margin:9vh 0 0 auto}
   .river{margin-top:12vh}.river li{display:block;min-height:46vh;padding-left:22vw}.river li i,.river li:nth-child(odd) i,.river li:nth-child(even) i{left:7vw}.river li:nth-child(even) i{left:11vw}
   .river li:nth-child(n) div{padding:0;text-align:left}.still .river::before{left:7vw}
-  .award{height:190svh}.places{padding-top:28svh}
+  .stamp{min-height:112svh}.places{padding-top:28svh}
   .map{display:block;margin-top:12vh}.land{margin:0 calc(var(--gut)*-.6)}.list{margin-top:6vh}.peek{display:none}.pin{width:26px;height:26px;margin:-13px}.pin::before{width:9px;height:9px}
   .walls{display:block;margin-top:18vh}.walls figure+figure{margin-top:9vh}
   .all{padding-top:24svh}.hand{--in:calc(68vw/27.5);margin-top:7vh;gap:calc(var(--in)*3.4)}.hand button{min-height:0}
@@ -241,7 +240,7 @@ dialog :is(.v-nav,.v-close){opacity:0;transition:opacity .4s}.viewing dialog :is
 /* a phone on its side: short and wide */
 @media(max-height:520px) and (orientation:landscape){
   .hero{min-height:0}.sig{width:min(64vw,150vh);top:50%}.hero .decor[data-tex=leaves]{width:30vw;left:-6vw}.hero .decor[data-tex=leaf]{left:56vw;top:58vh;width:60vw}
-  .lead,.lead.low{min-height:190vh;padding-top:46vh}.stamp h2{font-size:min(12.6vw,25vh)}.stamp p{margin-top:3vh;font-size:16px}.award{height:260svh}
+  .lead,.lead.low{min-height:190vh;padding-top:46vh}.stamp h2{font-size:min(12.6vw,25vh)}.stamp p{margin-top:3vh;font-size:16px}.stamp{min-height:170svh}
   .work[data-shape=tall] .paper{width:44%}.work[data-shape=tall]:nth-of-type(even) .paper{margin-left:56%}.work[data-shape=square] .paper{width:62%}
   .hand{--in:calc(62vh/27.5)}.label{right:3vw;width:30vw;max-height:74vh}.label h2{font-size:30px}.v-words blockquote{font-size:18px}.v-nav{right:3vw;bottom:1vh}.family>blockquote{margin-top:90vh}.by{margin-top:80vh}
 }

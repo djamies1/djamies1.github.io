@@ -191,7 +191,7 @@
     for (const s of sheets) { s.el.style.transform = 'none'; s.r = pageRect(s.el); s.img.sizes = Math.round(s.r[2]) + 'px'; }
     for (const l of layers) { if (l.kind === 'words' && pond) { pond.free(l.tex); Object.assign(l, wordsTexture(l.el)); } else l.rect = pageRect(l.el); l.box = pageRect(l.el); if (!l.box[2]) l.rect = l.box = null; }
     /* sticky: measure it as if the section had just arrived */
-    const st = $('.stamp'); st.style.position = 'relative'; if (pond) { pond.free(award.tex); const t = wordsTexture(award.h2); Object.assign(award, { tex: t.tex, text: t.rect, em: t.em }); } award.rect = pageRect(award.el); st.style.position = '';
+    if (pond) { pond.free(award.tex); const t = wordsTexture(award.h2); Object.assign(award, { tex: t.tex, text: t.rect, em: t.em }); } award.rect = pageRect(award.el);
     rects.calm = $$('[data-calm]').map(pageRect); rects.rain = $$('[data-rain]').map(pageRect); rects.tints = $$('[data-tint]').map(e => ({ r: pageRect(e), c: e.dataset.tint.split(',').map(v => v / 255) })); rects.koi = $$('[data-koi]').map(e => ({ r: pageRect(e), n: +e.dataset.koi, gather: 'gather' in e.dataset }));
     gallery.hall.style.position = ''; gallery.follow();
     /* the river runs through the marker beside each event */
@@ -315,7 +315,7 @@
     const y = Math.max(0, scrollY), dy = y - sy, jump = leap || Math.abs(dy) > H * 1.5; leap = false; sy = y; hush += ((hushed ? 0 : 1) - hush) * Math.min(1, dt * (hushed ? 6 : 3.2)); env.W = W; env.H = H; env.T += dt; canvas.style.transform = `translate3d(0,${sy}px,0)`; env.startle = Math.max(0, env.startle - dt * 1.4);
     if (intro.on && (sy > H * .3 || !pond)) intro.on = false; if (!intro.done && pond) { if (intro.on && intro.hold > 0) intro.hold -= dt; else opening(dt); }
     gallery.follow(); for (const l of layers) { l.now = l.rect && moved(l.rect); l.at = l.box && moved(l.box); }
-    const pinned = (award?.rect ? clamp(sy - award.rect[1], 0, Math.max(0, award.rect[3] - H)) : 0) + gallery.held, cx = gallery.x * (gallery.on ? 1 : .45), mx = jump ? 0 : cx - cam.x, my = jump ? 0 : sy - pinned - cam.y; cam.x = cx; cam.y = sy - pinned;
+    const pinned = gallery.held, cx = gallery.x * (gallery.on ? 1 : .45), mx = jump ? 0 : cx - cam.x, my = jump ? 0 : sy - pinned - cam.y; cam.x = cx; cam.y = sy - pinned;
     const ease7 = Math.min(1, dt * 7), t = Math.max(dt, .006); flow.x += (mx / t - flow.x) * ease7; flow.y += (my / t - flow.y) * ease7;
     direct(dt); for (const k of koi) { k.shift(mx * CARRY, my * CARRY, mx, my); if (k.want || k.show > .02) k.step(dt, env); }
     float(dt); root.classList.toggle('past', sy > H * .6); if (Math.abs(dy) > .5) { away = clamp(away + dy, 0, 160); root.classList.toggle('away', away > 120 && sy > H * .5); }
@@ -330,8 +330,8 @@
     if (onScreen([0, river.top, W, river.end - river.top], H)) { const goal = river.pts.find(p => p[1] > sy + H * .66), tl = goal ? goal[2] : (sy + H * .66 > river.end ? river.len + 80 : 0), was = river.tip; if (tl > river.tip) river.tip = Math.min(tl, river.tip + Math.max((tl - river.tip) * Math.min(1, dt * 5), 40 * dt));
       if (river.tip - was > .5 && river.tip < river.len) { const i = river.pts.findIndex(p => p[2] >= river.tip), p = river.pts[i], q = river.pts[Math.max(0, i - 1)]; if (p) { const v = Math.min((river.tip - was) / dt, 900) * .3 / 12; pond.drop(p[0], p[1] - sy, 22, { ink: 1.5 * dt }); pond.push(p[0], p[1] - sy, 40, (p[0] - q[0]) * v, (p[1] - q[1]) * v, .4); } } }
     /* the seal comes down */
-    { const r = award.rect, on = r[1] < sy + H * .42 && r[1] + r[3] > sy; if (on && !award.p) { award.p = .001; award.next = env.T + 5; env.startle = 1.1; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283; pond.push(W / 2 + Math.cos(a) * W * .2, H * .6 + Math.sin(a) * H * .2, 90, Math.cos(a) * H * .7, Math.sin(a) * H * .7, .45); } }
-      if (award.p) award.p = Math.min(1, award.p + dt / 1.7); if (!onScreen(r, H * .4)) award.p = 0; award.el.classList.toggle('struck', award.p > .35); root.classList.toggle('on-red', award.p > .5 && r[1] < sy + 30 && r[1] + r[3] > sy + 60); award.box = award.p ? award.h2.getBoundingClientRect() : null; award.small = award.p ? $('.stamp p').getBoundingClientRect() : null; }
+    { const r = award.rect, on = r[1] < sy + H * .72 && r[1] + r[3] > sy; /* the red soaks in as it arrives, and is always there by the time the words are */ if (on && !award.p) { award.p = .001; award.next = env.T + 5; env.startle = 1.1; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283; pond.push(W / 2 + Math.cos(a) * W * .2, H * .8 + Math.sin(a) * H * .2, 90, Math.cos(a) * H * .5, Math.sin(a) * H * .5, .4); } }
+      if (award.p) award.p = Math.min(1, Math.max(award.p + dt / 1.5, (sy + H * .72 - r[1]) / (H * .72))); if (!onScreen(r, H * .4)) award.p = 0; award.el.classList.toggle('struck', award.p > .35); root.classList.toggle('on-red', award.p > .5 && r[1] < sy + 30 && r[1] + r[3] > sy + 84); award.box = award.p ? award.h2.getBoundingClientRect() : null; award.small = award.p ? $('.stamp p').getBoundingClientRect() : null; }
 
     pond.step(dt, mx, my, .85);
     const swim = koi.filter(k => k.show > .01), size = Koi.verts * Koi.stride, v = verts.subarray(0, Math.max(1, swim.length) * size), n = Koi.index.length; swim.forEach((k, i) => v.set(k.mesh(), i * size)); if (swim.length) fishMesh.set(v);
