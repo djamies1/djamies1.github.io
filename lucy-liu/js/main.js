@@ -156,7 +156,7 @@
   if (!calmMotion) root.classList.add('paints');                                               // its room is kept from the start, so the page never shifts as it loads
   making.say = () => { making.says.textContent = zh ? ZH.strokes[Math.max(0, making.step)] : STROKES[Math.max(0, making.step)]; }; spoken.push(making.say);
   making.follow = dt => {
-    const m = making; m.held = m.on ? clamp(scrollY - m.top, 0, m.span) : 0; if (!m.on) return; const lead = innerHeight * .3; m.want = m.tex || m.lost ? clamp((scrollY - m.top + lead) / (m.span * .93 + lead)) : +(m.p >= 1); const near = scrollY > m.top - innerHeight * 1.2 && scrollY < m.top + m.span + innerHeight * 1.4;
+    const m = making; m.held = m.on ? clamp(scrollY - m.top, 0, m.span) : 0; if (!m.on) return; const lead = innerHeight * .3, s = clamp((scrollY - m.top + lead) / (m.span * .87 + lead)); m.want = m.tex || m.lost ? (s < .78 ? s / .78 * .88 : .88 + (s - .78) / .22 * .12) : +(m.p >= 1); /* her name gets twice the room, and the finished sheet stays a while */ const near = scrollY > m.top - innerHeight * 1.2 && scrollY < m.top + m.span + innerHeight * 1.4;
     m.p = near ? m.p + clamp((m.want - m.p) * (1 - Math.exp(-dt * 7)), -dt * .9, dt * .45) : m.want; if (m.want >= 1 && m.p > .998) m.p = 1;
     const step = TURNS.filter(t => m.p >= t).length; if (step !== m.step) { m.step = step; m.says.classList.add('gone'); setTimeout(() => { m.say(); m.says.classList.remove('gone'); }, 260); }
     const made = m.p >= 1 && (!m.view || m.view[2] < 1.004); m.el.classList.toggle('made', made); m.solid = made ? Math.min(1, m.solid + dt / 1.1) : 0;
@@ -374,7 +374,7 @@
     /* the painting being made lies on top of the koi */
     if (making.on && making.solid < 1 && onScreen([0, making.top, W, making.span + H], 40)) {
       const v = making.pose(dt); if (making.tex) pond.paper(v.frame, { ...making.tex, sheet: v.sheet, p: making.p, show: hush });
-      const sealed = making.p > .972 && making.p < 1; if (sealed && !making.sealed) { const r = making.sheet.getBoundingClientRect(); ring(r.right - 20, r.bottom - 20, r.width * .5, 2.6, .8); env.startle = .5; } making.sealed = sealed || making.p >= 1;
+      const sealed = making.p > .952 && making.p < 1; if (sealed && !making.sealed) { const r = making.sheet.getBoundingClientRect(); ring(r.right - 20, r.bottom - 20, r.width * .5, 2.6, .8); env.startle = .5; } making.sealed = sealed || making.p >= 1;
     }
     pond.end();
   }

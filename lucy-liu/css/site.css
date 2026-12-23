@@ -75,12 +75,12 @@ section{position:relative}
 .sound{position:fixed;z-index:6;right:var(--gut);top:calc(max(18px,1.6vw) + 42px);display:flex;align-items:center;gap:7px;min-height:44px;font-size:16px;text-shadow:0 0 8px var(--paper),0 0 18px var(--paper),0 0 30px var(--paper);transition:opacity 1.2s,color .4s,translate .8s var(--ease)}.sound[hidden]{display:none}.away .sound{translate:0 -42px}.viewing .sound{opacity:0;pointer-events:none;transition:opacity .4s}
 .string{display:block;width:36px;height:24px;overflow:hidden;color:var(--seal)}.string svg{display:block;width:96px;height:24px;overflow:visible}.string path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;vector-effect:non-scaling-stroke;transform:scaleY(.001);transform-origin:0 12px;transition:transform .9s var(--ease)}
 .sound.on .string path{transform:none}.sound.on .string svg{animation:string 1.9s linear infinite}.sound.wait .string{animation:wait 1s ease-in-out infinite alternate}@keyframes string{to{transform:translateX(-24px)}}@keyframes wait{to{opacity:.35}}
-.sound span{order:-1;margin-right:5px;transition:opacity .5s,border-color .3s}.past .sound:not(:hover,:focus-visible) span{opacity:0}.on-red .sound,.on-red .string{color:var(--sheet);text-shadow:none}.sound span{border-bottom:1.5px solid transparent}.sound:hover span{border-color:var(--seal)}
+.sound span{order:-1;margin-right:5px;transition:opacity .5s,border-color .3s}.past .sound:not(:hover,:focus-visible) span{opacity:0}@media(hover:none){.past .sound span{opacity:0!important}}.on-red .sound,.on-red .string{color:var(--sheet);text-shadow:none}.sound span{border-bottom:1.5px solid transparent}.sound:hover span{border-color:var(--seal)}
 .js:not(.open) .sound{opacity:0;pointer-events:none}
 
 /* Breakfast, painted as you scroll */
 .studio,.easel{display:contents}.paints .studio{display:block;position:relative}.by-hand,.run{display:none}
-.paints .making{display:block;padding:0}.paints .easel{position:sticky;top:0;height:100vh;height:100svh;display:block}.paints .run{display:block;height:430vh}
+.paints .making{display:block;padding:0}.paints .easel{position:sticky;top:0;height:100vh;height:100svh;display:block}.paints .run{display:block;height:480vh}
 .paints .making .paper{position:absolute;right:var(--gut);top:50%;width:min(68vw,126vh);translate:0 -50%;opacity:0;transition:opacity .35s}.paints .made .paper{opacity:1;transition:opacity .9s}
 .paints .by-hand{display:block;position:absolute;left:var(--gut);top:50%;translate:0 -50%;width:19vw;text-shadow:0 0 10px var(--sheet),0 0 22px var(--sheet),0 0 40px var(--sheet)}
 .by-hand p{margin-top:1em}.stroke{color:var(--seal);font:400 clamp(20px,1.6vw,28px)/1.25 var(--disp);margin-top:1.6em!important;min-height:2.6em;transition:opacity .26s}.stroke.gone{opacity:0}
@@ -227,7 +227,7 @@ dialog :is(.v-nav,.v-close){opacity:0;transition:opacity .4s}.viewing dialog :is
   .work[data-shape=tall] .paper{width:84%}.work[data-shape=tall]:nth-of-type(even) .paper{margin-left:16%}
   .work[data-shape=wide] .paper{width:calc(100% + var(--gut)*1.2);margin-left:calc(var(--gut)*-.6)}
   .work figcaption,.work figcaption.below{padding:3.4vh 0 0}
-  .paints .run{height:360svh}.paints .making .paper{left:14px;right:14px;width:auto;margin:0;top:max(58%,var(--mid,0px))}.paints .by-hand{top:84px;translate:none;left:var(--gut);right:var(--gut);width:auto}.paints .by-hand h3{font-size:30px}.stroke{margin-top:.7em!important}.paints .making figcaption{margin:0;width:auto}
+  .paints .run{height:400svh}.paints .making .paper{left:14px;right:14px;width:auto;margin:0;top:max(58%,var(--mid,0px))}.paints .by-hand{top:84px;translate:none;left:var(--gut);right:var(--gut);width:auto}.paints .by-hand h3{font-size:30px}.stroke{margin-top:.7em!important}.paints .making figcaption{margin:0;width:auto}
   .life{padding-top:24svh}.name{position:static;width:34vw;margin:9vh 0 0 auto}
   .river{margin-top:12vh}.river li{display:block;min-height:46vh;padding-left:22vw}.river li i,.river li:nth-child(odd) i,.river li:nth-child(even) i{left:7vw}.river li:nth-child(even) i{left:11vw}
   .river li:nth-child(n) div{padding:0;text-align:left}.still .river::before{left:7vw}
