@@ -22,6 +22,9 @@ window.Viewer = function (site) {
   const lying = id => { const s = site.sheet(id); return s && (() => ({ show: 1, ...(site.lie(s) || { x: wide() / 2, y: innerHeight / 2, w: 200, h: 200, turn: 0, show: 0 }) })); };
   const mix = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: a.w * Math.pow(b.w / a.w, t), h: a.h * Math.pow(b.h / a.h, t), turn: lerp(a.turn, b.turn, t), show: lerp(a.show, b.show, clamp(t * 1.15)), up: lerp(a.up ?? 0, b.up ?? 1, t) });
 
+  /* the next painting: the state's thirteen follow one another, and so do the ones that stayed home */
+  const beyond = d => { const n = works.length; let i = at; do i = (i + d + n) % n; while (!works[i].home !== !works[at].home); return i; };
+
   /* ---------- the picture in the air ---------- */
   const lifts = [];
   function make(id, from) {
@@ -73,11 +76,11 @@ window.Viewer = function (site) {
     const l = make(id, null), home = lying(id); l.from = home || under(l); if (home) { l.sheet = site.sheet(id); site.take(l.sheet, true); } else { const u = l.from; l.from = () => ({ ...u(), up: 1 }); }
     lift = l; l.to = () => ({ ...held(l)(), up: 1 }); if (home) { const h = l.from; l.from = () => ({ ...h(), up: 0 }); } if (calm) l.t = 1; draw(l); site.stir(pose(l), 1); write(works[at], false); tick(); near();
   }
-  const near = () => { for (const d of [1, -1]) { const i = new Image(); i.src = `img/${works[(at + d + works.length) % works.length].id}-md.webp`; i.decode().catch(() => {}); } };
+  const near = () => { for (const d of [1, -1]) { const i = new Image(); i.src = `img/${works[beyond(d)].id}-md.webp`; i.decode().catch(() => {}); } };
   function turn(d, by = 0) {
     if (!open || !lift) return; const old = lift; if (old.sheet) { site.take(old.sheet, false); old.sheet = null; }
     const p = pose(old); settle(); old.from = () => p; const off = beside(old, -d); send(old, () => ({ ...off(), up: 1 }), () => drop(old), 1.5);
-    at = (at + d + works.length) % works.length; const id = works[at].id; site.goHome(id); address(id);
+    at = beyond(d); const id = works[at].id; site.goHome(id); address(id);
     const l = make(id, null), on = beside(l, d); l.from = () => ({ ...on(), up: 1 }); l.to = () => ({ ...held(l)(), up: 1 }); if (calm) l.t = 1; lift = l; const s = site.sheet(id); if (s) { l.sheet = s; site.take(s, true); } draw(l); write(works[at], false); near();
   }
   const drop = l => { l.box.remove(); const i = lifts.indexOf(l); if (i >= 0) lifts.splice(i, 1); };

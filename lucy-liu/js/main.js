@@ -2,7 +2,7 @@
    If the water can't run on a device, sketch.js draws simpler ink koi instead. Scrolling never depends on either. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const root = document.documentElement, A = window.ASSETS, WORKS = window.PAINTINGS, byId = Object.fromEntries(WORKS.map(w => [w.id, w]));
+  const root = document.documentElement, A = window.ASSETS, WORKS = window.PAINTINGS, STATE = WORKS.filter(w => !w.home), byId = Object.fromEntries(WORKS.map(w => [w.id, w]));
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2, lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + (b - a) * Math.random();
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
@@ -10,24 +10,24 @@
   /* ---------- two languages. English is in the page and data.js; Chinese is in zh.js, and without that file there is only English ---------- */
   const ZH = window.ZH || null; let zh = false;
   const say = {
-    title: w => zh ? ZH.works[w.id].title : w.title, name: w => zh ? ZH.say.name(ZH.works[w.id].title) : w.title, alt: w => zh ? ZH.works[w.id].alt : w.alt,
+    title: w => zh ? ZH.works[w.id].title : w.title, name: w => zh ? ZH.say.name(ZH.works[w.id].title, w.home && !w.named) : w.title, alt: w => zh ? ZH.works[w.id].alt : w.alt,
     note: w => zh ? ZH.works[w.id].note : w.note, quote: w => { const q = zh ? ZH.works[w.id].quote : w.quote; return q && (zh ? ZH.say.quote(q) : '“' + q + '”'); },
-    tag: w => zh ? ZH.say.tag(ZH.works[w.id].title, w.year) : [w.title, ', ' + w.year], look: w => zh ? ZH.say.look(ZH.works[w.id].title) : 'Look closer at ' + w.title, closer: () => zh ? ZH.text.closer : 'Look closer',
+    tag: w => zh ? ZH.say.tag(ZH.works[w.id].title, w.year, w.home && !w.named) : [w.title, w.year ? ', ' + w.year : ''], look: w => zh ? ZH.say.look(ZH.works[w.id].title, w.home && !w.named) : 'Look closer at ' + w.title, closer: () => zh ? ZH.text.closer : 'Look closer',
     place: w => zh ? ZH.place[w.place] || w.place : w.place, spot: w => zh ? ZH.spot[w.spot] || w.spot : w.spot,
-    meta: w => { const size = w.size.replace(/(\S+) × (\S+) in/, '$1\u00a0×\u00a0$2\u00a0in'); return zh ? ZH.say.meta(w, { medium: ZH.medium[w.medium] || w.medium }, ZH.say.size(w.size)) : `${w.year}. ${w.medium}, ${size}.`; },
-    hangs: w => !w.place ? '' : zh ? ZH.say.hangs(say.place(w), w.town, say.spot(w)) : `Hangs at ${w.place} in ${w.town}, Washington (${w.spot}).`,
-    hint: () => zh ? ZH.say[touch ? 'hintTouch' : 'hint'] : touch ? 'Double tap the painting to see the brushwork.' : 'Click the painting to see the brushwork.', copied: () => zh ? ZH.say.copied : 'Link copied', foot: () => zh ? ZH.text.foot : 'One foot', by: w => zh ? ZH.say.name(ZH.works[w.id].title) : `${w.title}, by Lucy Liu`
+    meta: w => { const size = (w.size || '').replace(/(\S+) × (\S+) in/, '$1\u00a0×\u00a0$2\u00a0in'); return zh ? ZH.say.meta(w, { medium: ZH.medium[w.medium] || w.medium }, ZH.say.size(w.size || '')) : w.home ? [w.year && w.year + '.', size && size + '.'].filter(Boolean).join(' ') : `${w.year}. ${w.medium}, ${size}.`; },
+    hangs: w => w.home ? (zh ? ZH.say.family : 'Kept by her family.') : !w.place ? '' : zh ? ZH.say.hangs(say.place(w), w.town, say.spot(w)) : `Hangs at ${w.place} in ${w.town}, Washington (${w.spot}).`,
+    hint: () => zh ? ZH.say[touch ? 'hintTouch' : 'hint'] : touch ? 'Double tap the painting to see the brushwork.' : 'Click the painting to see the brushwork.', copied: () => zh ? ZH.say.copied : 'Link copied', foot: () => zh ? ZH.text.foot : 'One foot', by: w => zh ? ZH.say.name(ZH.works[w.id].title, w.home && !w.named) : `${w.title}, by Lucy Liu`
   };
   const spoken = [];                                                                          // everything on the page that has to be said again when the language changes
   const speak = f => { spoken.push(f); f(); };
 
   /* ---------- content from data.js ---------- */
-  $$('.work').forEach((f, i) => {
+  $$('.work,.kept').forEach((f, i) => {
     const w = byId[f.dataset.id], cap = $('figcaption', f), [iw, ih] = A.size[w.id];
     const img = el('img', { alt: w.alt, loading: 'lazy', decoding: 'async', width: iw, height: ih }), b = el('button', { type: 'button', className: 'paper' }, img);
     img.sizes = '(max-width:820px) 90vw, 55vw'; img.srcset = `img/${w.id}-md.webp ${iw}w, img/${w.id}-full.webp ${iw * 2}w`; img.src = `img/${w.id}-md.webp`;
     b.dataset.open = w.id; speak(() => { img.alt = say.alt(w); b.setAttribute('aria-label', say.look(w)); }); f.dataset.shape = w.w > w.h * 1.15 ? 'wide' : w.h > w.w * 1.15 ? 'tall' : 'square'; f.prepend(b); b.append(el('i', { className: 'veil a' }), el('i', { className: 'veil b' })); b.style.setProperty('--sx', 20 + (i * 37) % 60 + '%'); b.style.setProperty('--sy', 15 + (i * 53) % 65 + '%');
-    if (cap && !('plain' in f.dataset)) { const c = el('button', { type: 'button', className: 'closer' }), b1 = el('b'), y = el('span'); c.dataset.open = w.id; cap.append(el('p', { className: 'tag' }, b1, y, c)); speak(() => { [b1.textContent, y.textContent] = say.tag(w); c.textContent = say.closer(); c.setAttribute('aria-label', say.look(w)); }); }
+    if (cap && !('plain' in f.dataset)) { const c = el('button', { type: 'button', className: 'closer' }), b1 = el('b'), y = el('span'), brief = f.classList.contains('kept'); c.dataset.open = w.id; cap.append(el('p', { className: 'tag' }, b1, y, ...(brief ? [] : [c]))); speak(() => { [b1.textContent, y.textContent] = say.tag(w); c.textContent = say.closer(); c.setAttribute('aria-label', say.look(w)); }); }
   });
   const list = $('.list ul'), pins = $('.pins'), peek = $('.peek'), nudge = { 'summer-gloria-2': [.008, .016], breakfast: [-.012, -.004], 'purple-attraction': [.014, .012], 'outside-the-window': [-.006, -.006] };
   const hot = (id, on) => { $$('[data-at="' + id + '"]').forEach(e => e.classList.toggle('on', on)); if (on) { $('img', peek).src = 'img/' + id + '-sm.webp'; } peek.classList.toggle('on', on); };
@@ -44,7 +44,7 @@
      On touch screens it is an ordinary row that you swipe. */
   const gallery = { el: $('#all'), hall: $('.hall'), reel: $('.reel'), hand: $('.hand'), dot: $('.thread i'), on: false, top: 0, span: 1, far: 0, x: 0, held: 0, stops: [0] };
   { const f = el('div', { className: 'foot' }); gallery.hand.append(f); speak(() => { f.textContent = say.foot(); }); }
-  WORKS.forEach(w => {
+  STATE.forEach(w => {
     const img = el('img', { src: `img/${w.id}-md.webp`, alt: w.alt, loading: 'lazy', decoding: 'async', draggable: false }), b1 = el('b'), y = el('i'), label = el('span', {}, b1, y), b = el('button', { type: 'button' }, img, label);
     label.dataset.calm = ''; b.style.setProperty('--w', w.w); b.style.setProperty('--h', w.h); b.dataset.open = w.id; gallery.hand.append(b); speak(() => { [b1.textContent, y.textContent] = say.tag(w); img.alt = say.alt(w); });
   });
@@ -93,7 +93,7 @@
     hush: on => { hushed = on; if (on) glide.stop(); },
     /* bring the page to where this painting lives, while nobody can see it move */
     goHome: id => {
-      leap = true; if (where === 'gallery') { const i = WORKS.findIndex(w => w.id === id), b = $$('button', gallery.hand)[i], r = b.getBoundingClientRect(), x = clamp(gallery.x + r.left + r.width / 2 - innerWidth / 2, 0, gallery.far); if (gallery.on) scrollTo({ top: gallery.top + x / gallery.far * gallery.span + .5, behavior: 'instant' }); else gallery.hand.scrollLeft = x; }
+      leap = true; if (where === 'gallery') { const i = STATE.findIndex(w => w.id === id), b = $$('button', gallery.hand)[i], r = b.getBoundingClientRect(), x = clamp(gallery.x + r.left + r.width / 2 - innerWidth / 2, 0, gallery.far); if (gallery.on) scrollTo({ top: gallery.top + x / gallery.far * gallery.span + .5, behavior: 'instant' }); else gallery.hand.scrollLeft = x; }
       else if (where === 'story') toWork(id);
       gallery.follow();
     },
@@ -101,14 +101,14 @@
     stir: (p, k) => { if (!pond || !running) return; ring(p.x, p.y, Math.max(p.w, p.h) * .62, 2.4, .9 * k); for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283, c = Math.cos(a), s = Math.sin(a); pond.push(p.x + c * p.w * .5, p.y + s * p.h * .5, Math.min(p.w, p.h) * .16, c * 260 * k, s * 260 * k, .5); } env.startle = Math.max(env.startle, .5 * k); },
     hinted: () => { hinted = false; },
     caption: (w, label) => {
-      const quote = say.quote(w), note = say.note(w); $('h2', label).textContent = say.title(w); $('.v-meta', label).textContent = say.meta(w); label.classList.toggle('wordy', (quote || '').length > (zh ? 60 : 190));
+      const quote = say.quote(w), note = say.note(w); $('h2', label).textContent = say.title(w); $('.v-meta', label).textContent = say.meta(w); $('.v-meta', label).hidden = !say.meta(w); label.classList.toggle('wordy', (quote || '').length > (zh ? 60 : 190));
       $('.v-words', label).replaceChildren(...[quote && el('blockquote', { textContent: quote }), note && el('p', { textContent: note })].filter(Boolean));
       $('.v-place', label).textContent = say.hangs(w); const a = $('.v-rec', label); a.hidden = !w.rec; if (w.rec) a.href = 'https://www.arts.wa.gov/collection/artwork/?id=' + w.rec;
       $('.v-hint', label).textContent = hinted ? '' : say.hint(); hinted = true; label.classList.remove('tight'); if (innerWidth > 820 && label.scrollHeight > label.clientHeight + 4) label.classList.add('tight');
     }
   });
   /* bring the page to a painting's place in the story */
-  function toWork(id) { const r = $(`.work[data-id="${id}"] .paper`).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + r.height / 2 - innerHeight / 2, behavior: 'instant' }); }
+  function toWork(id) { const r = $(`:is(.work,.kept)[data-id="${id}"] .paper`).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + r.height / 2 - innerHeight / 2, behavior: 'instant' }); }
   const openWork = (id, from) => { where = from?.closest('.hall') ? 'gallery' : from?.closest('.list,.pins') ? 'map' : 'story'; viewer.show(id, from); };
   /* sending someone the page, or one painting. Only offered where the page has an address of its own to send */
   { const own = window.top === window && /^https?:$/.test(location.protocol), here = location.origin + location.pathname;

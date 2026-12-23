@@ -1,7 +1,8 @@
-/* The thirteen paintings, as recorded by the Washington State Arts Commission.
-   Quotes are her own notes from those records, word for word.
-   To add a painting from the family: add an entry here, put its images in img/ (tools/paintings.py makes them),
-   and it will appear in the handscroll. Leave `place` out if it doesn't hang in a public building.
+/* First the thirteen paintings recorded by the Washington State Arts Commission. Quotes are her own notes from those records, word for word.
+   Then, marked `home`, paintings that stayed with her family. Most have no title, so `title` only says what is in them;
+   `named` marks the ones that really do have a title. Years are the ones she wrote on them. Sizes were measured by the family.
+   To add another: put the photograph in family-photos/, add it to tools/home.py and run that and tools/assets.py, add an entry here and in zh.js,
+   and a <figure class="kept"> in index.html.
    w and h are inches. */
 window.PAINTINGS = [
   { id: 'long-lost-beauty', title: 'Long Lost Beauty', year: 1982, w: 53, h: 27, size: '27 × 53 in', medium: 'Watercolor', town: 'Mabton', place: 'Artz-Fox Elementary School', spot: 'entrance', school: 1, rec: 5665, acc: 'WSAC1991.192.000',
@@ -43,4 +44,40 @@ window.PAINTINGS = [
   { id: 'play-in-water', title: 'Play in Water', year: 1996, w: 27, h: 17, size: '17 × 27 in', medium: 'Chinese watercolor on rice paper', town: 'Pasco', place: 'Emerson Elementary School', spot: 'south hallway, next to room 139', school: 1, rec: 3353, acc: 'WSAC1998.037.000',
     alt: 'Red and black goldfish with flowing tails beneath a great indigo lotus leaf, with a pink lotus bud and dragonflies.',
     note: 'She began by sketching live goldfish, studying their form, gesture and movement.' },
+  { id: 'two-carp', home: 1, title: 'Two carp and six shrimp', w: 29, h: 16.5, size: '16.5 × 29 in',
+    alt: 'Two black carp with white-edged scales swimming down through thin reeds toward six small shrimp.',
+    note: 'The same subject as Breakfast. She signed this one in Chinese.' },
+  { id: 'orchids-and-bluebird', home: 1, title: 'Pink orchids and a blue bird', year: 2002, w: 17.5, h: 27.5, size: '27.5 × 17.5 in',
+    alt: 'A tall spray of pink orchids with long arching leaves, and a small blue bird with a long bill at the upper right.' },
+  { id: 'hydrangeas', home: 1, title: 'Pink hydrangeas', w: 17.5, h: 17.5, size: '17.5 × 17.5 in',
+    alt: 'Three full heads of pink hydrangea with dark leaves, and Chinese writing in black and red at the upper left.',
+    note: 'She wrote the flower’s name across the top, circled one character in red, and added a note beneath it.' },
+  { id: 'irises-and-bird', home: 1, title: 'Blue irises and a bird', w: 20.75, h: 15, size: '15 × 20.75 in',
+    alt: 'Blue irises leaning to the right among dragonflies, with a ladybug on a leaf and a small brown bird fluttering below.' },
+  { id: 'three-birds', home: 1, title: 'Three birds in a tree', year: 1992, w: 15, h: 23, size: '23 × 15 in',
+    alt: 'Two birds perched in a budding tree and a third in flight below, over pale water and green hills.' },
+  { id: 'four-birds', home: 1, title: 'Four birds, three dragonflies', year: 2006, w: 13.8, h: 18, size: '18 × 13.8 in',
+    alt: 'Four small red-breasted birds together on a thin branch beside pale bamboo, with three dragonflies below.',
+    note: 'Signed and dated in Chinese: October 17, 2006.' },
+  { id: 'iris-whispers', home: 1, named: 1, title: 'Iris Whispers', w: 27, h: 27, size: '27 × 27 in',
+    alt: 'A wide clump of violet irises with fine white veins and sweeping leaves, with small orange dragonflies above.' },
+  { id: 'orange-lilies', home: 1, title: 'Orange lilies and four dragonflies', w: 26, h: 17.75, size: '17.75 × 26 in',
+    alt: 'Spotted orange lilies on long curving stems, with four dragonflies at the left.' },
+  { id: 'coral-peony', home: 1, title: 'Coral peony and bees', w: 15, h: 15, size: '15 × 15 in',
+    alt: 'A large coral peony above dark leaves and green buds, with thin bamboo and a few bees.' },
+  { id: 'two-ducks', home: 1, title: 'Two ducks', w: 18, h: 13.2,
+    alt: 'Two ducks on rippling water, one calling with its bill open, with dragonflies and floating leaves.' },
+  { id: 'black-irises', home: 1, title: 'Irises in black ink', w: 26, h: 26, size: '26 × 26 in',
+    alt: 'Irises and three dragonflies painted only in shades of black ink.',
+    note: 'Painted in black ink alone.' },
+  { id: 'two-chicks', home: 1, title: 'Two chicks and a ladybug', w: 18, h: 13, size: '13 × 18 in',
+    alt: 'Two round black chicks beneath an arching orchid with orange flowers, watching a ladybug on a leaf.' },
+  { id: 'purple-blossoms', home: 1, title: 'Purple blossoms and a butterfly', year: 2007, w: 13.5, h: 13, size: '13 × 13.5 in',
+    alt: 'Purple star-shaped flowers with dark leaves on thin branching stems, and a yellow butterfly above.',
+    note: 'Dated 2007, the latest here.' },
+  { id: 'irises-1979', home: 1, title: 'Four irises, two butterflies', year: 1979, w: 23.5, h: 17.5, size: '17.5 × 23.5 in',
+    alt: 'Dark violet irises rising from fine green grass, with two pale yellow butterflies at the left.',
+    note: 'Dated 1979, the earliest here.' },
+  { id: 'orchid-with-roots', home: 1, title: 'Pink orchid with its roots', w: 21, h: 17.5, size: '17.5 × 21 in',
+    alt: 'An arching branch of pink orchids over broad dark leaves, with pale blue roots tangled at the base.' },
 ];

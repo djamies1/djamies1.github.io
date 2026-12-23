@@ -147,6 +147,10 @@ h3{font:400 clamp(30px,3.7vw,64px)/1.06 var(--disp);margin:.12em 0 .32em}
 .walk .thread{position:absolute;left:0;right:0;bottom:clamp(16px,3.4vh,38px);margin:0}
 @media(hover:hover){.hand button:hover img{transform:translateY(-8px)}}
 
+/* the ones that stayed home: a loose hang, no two at the same height */
+.home{padding:40vh 0 6vh}.home h2{max-width:6.6em;padding-left:var(--gut)}.home>.say{margin:6vh var(--gut) 0 auto;max-width:27em}
+.hang{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));align-items:start;margin-top:20vh;padding:0 calc(var(--gut)*.5)}
+.kept{grid-row:var(--r);grid-column:var(--c);margin-top:var(--m)}.kept figcaption{padding-top:26px;font-size:clamp(16px,1.12vw,18px);line-height:1.5}.kept .tag{margin:0!important}
 .family{padding:24vh 0 26vh}
 .family>blockquote{font:400 clamp(34px,4.9vw,94px)/1.05 var(--disp);max-width:11.6em;margin:58vh auto 0;padding:0 var(--gut);text-align:center;text-wrap:balance;letter-spacing:-.012em}
 .by{margin:62vh var(--gut) 0;text-align:center}
@@ -164,7 +168,7 @@ footer{padding:0 var(--gut) max(48px,env(safe-area-inset-bottom));display:grid;g
 .zh body{line-height:1.85;letter-spacing:.02em}.zh cite{font-style:normal}
 .zh :is(h2,h3,.family>blockquote,.close){font-weight:900}.zh :is(.work,.v-words) blockquote{font-weight:700;line-height:1.62;font-size:clamp(20px,1.75vw,31px)}.zh .wordy .v-words blockquote{font-size:clamp(17px,1.3vw,23px)}
 .zh h2{font-size:clamp(46px,7.6vw,140px);line-height:1.16;letter-spacing:.03em}.zh #story h2{font-size:clamp(54px,9.4vw,172px)}.zh .stamp h2{font-size:clamp(54px,11vw,206px);line-height:1.12}.zh .label h2{font-size:clamp(36px,3.9vw,74px);line-height:1.15}
-.zh h3{line-height:1.25}.zh .family>blockquote{font-size:clamp(32px,4.2vw,80px);line-height:1.34;letter-spacing:.04em}.zh .places h2,.zh .life h2{max-width:none}
+.zh h3{line-height:1.25}.zh .family>blockquote{font-size:clamp(32px,4.2vw,80px);line-height:1.34;letter-spacing:.04em}.zh :is(.places,.life,.home) h2{max-width:none}
 
 /* looking closely: the page falls quiet, the pond stays, and the painting comes up off the water */
 main,footer,.bar{transition:opacity .7s ease}
@@ -228,6 +232,7 @@ dialog :is(.v-nav,.v-close){opacity:0;transition:opacity .4s}.viewing dialog :is
   .stamp{min-height:112svh}.places{padding-top:28svh}
   .map{display:block;margin-top:12vh}.land{margin:0 calc(var(--gut)*-.6)}.list{margin-top:6vh}.peek{display:none}.pin{width:26px;height:26px;margin:-13px}.pin::before{width:9px;height:9px}
   .walls{display:block;margin-top:18vh}.walls figure+figure{margin-top:9vh}
+  .home{padding-top:26svh}.home>.say{margin:4svh var(--gut) 0}.hang{grid-template-columns:repeat(12,minmax(0,1fr));margin-top:11svh;padding:0 14px;column-gap:14px}.kept{grid-row:auto;grid-column:var(--pc);margin-top:var(--pm)}.kept:first-child{margin-top:0}.kept figcaption{padding-top:16px}.roomy{display:none}
   .all{padding-top:24svh}.hand{--in:calc(68vw/27.5);margin-top:7vh;gap:calc(var(--in)*3.4)}.hand button{min-height:0}
   .family>blockquote{margin-top:62svh}.by{margin-top:52svh}
   footer{display:block}footer p+p{margin-top:1.2em}.close{margin-bottom:18svh}.close p{margin:0}
