@@ -2,7 +2,7 @@
    Her own notes were recorded in English, so her quotes here are translations, not her words in Chinese.
    Remove this file (and its line in index.html) and the site is simply in English, with no language button. */
 window.ZH = {
-  title: '畫家劉裕光 Lucy Liu',
+  title: 'Lucy Liu',
   text: {
     skip: '跳至畫作', 'nav-fish': '魚', 'nav-garden': '庭園', 'nav-birds': '鳥', 'nav-life': '生平', 'nav-places': '作品所在', 'nav-all': '十三幅', 'nav-life-s': '生平', 'nav-places-s': '地圖', 'nav-all-s': '全部',
     role: '畫家、書法家、教師<br>1926–2024', cue: '向下捲動，與魚同游', still: '你的裝置設定為減少動態效果，因此池水靜止。', wake: '讓錦鯉游動',
@@ -11,7 +11,6 @@ window.ZH = {
     'story-2': '她有十三幅畫作為華盛頓州所收藏。這裡收錄了全部十三幅，並附上她留下的說明。',
     'fish-h': '魚，<br>象徵幸福', 'fish-1': '魚是中國藝術的傳統題材。她在說明中寫道，魚還象徵長壽、富足、子孫與愛。',
     'play-1': '創作這幅畫之前，她先對著活生生的金魚寫生，細察牠們的形體、姿態與游動。', 'play-2': '找找那條頭頂墨色的紅金魚。本頁悠游的錦鯉便取自於牠：牠身上的點點鱗斑、色彩，以及尾鰭上修長的墨筆。',
-    'make-h': '看她作畫', 'make-1': '請繼續向下捲動。這是我們從完成的作品推想《早餐》可能的作畫順序。',
     'breakfast-1': '找找畫裡的蝦，那就是早餐。', 'happy-1': '從上方俯瞰，五尾鯉魚正游向一頓鮮蝦。',
     'garden-h': '她園中的花木', 'spring-1': '雪剛融盡。她在園中散步，驚喜地發現山茶花已經綻放。', 'summer-1': '這些牡丹，長在她自己的園子裡。', 'purple-1': '有人送她一束飛燕草，後來便成了這幅畫。',
     'birds-h': '她窗外的垂柳', 'yard-1': '鳥兒在垂柳下嬉戲，這是她常在自家園中看到的歡樂景象。', 'swallows-1': '她寫道，燕子象徵愛情的忠貞，因此燕子畫常被當作結婚賀禮。', 'loon-1': '1983 年夏天，她隨賞鳥團造訪聖胡安島。這隻清晨水面上的潛鳥，便出自那趟旅程。',
@@ -31,7 +30,6 @@ window.ZH = {
   },
   say: { copied: '已複製連結', hint: '點一下畫作，細看筆觸。', hintTouch: '在畫上點兩下，細看筆觸。', quote: q => `「${q}」`, size: s => s.replace(/^27 × 53 in$/, '27 × 53 英寸').replace(/ in as recorded;.*/, ' 英寸（依紀錄；掃描圖的高度約為寬度的兩倍）').replace(/ in$/, ' 英寸'),
     meta: (w, z, size) => `${w.year} 年。${z.medium}，${size}。`, hangs: (p, t, s) => `現藏：${p}，華盛頓州 ${t}（${s}）。`, name: t => `《${t}》`, tag: (t, y) => [`《${t}》`, `，${y} 年`], look: t => `細看《${t}》` },
-  strokes: ['第一尾鯉魚，淡墨打底', '第二尾鯉魚', '濃墨：背脊、鱗片、眼睛', '水草', '蝦', '落款與鈐印', '完成'],
   medium: { 'Watercolor': '水彩', 'Watercolor on paper': '水彩，紙本', 'Chinese watercolor on rice paper': '國畫設色，宣紙', 'Chinese ink and watercolor on rice paper': '水墨設色，宣紙', 'Ink and watercolor on rice paper': '水墨設色，宣紙' },
   place: { 'Office of the Governor': '州長辦公室', 'Department of Transportation': '華盛頓州運輸部' },
   spot: { 'entrance': '入口', 'office area': '辦公區', 'Baker Classroom': 'Baker 教室', 'behind reception': '接待處後方', 'library': '圖書館', 'outside the conference room': '會議室外', 'office': '辦公室', 'conference room': '會議室', 'main hallway': '主走廊', 'south hallway, next to room 139': '南側走廊，139 室旁' },

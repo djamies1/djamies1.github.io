@@ -74,17 +74,9 @@ section{position:relative}
 .cone{width:15px;overflow:visible}.cone path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 .sound{position:fixed;z-index:6;right:var(--gut);top:calc(max(18px,1.6vw) + 42px);display:flex;align-items:center;gap:7px;min-height:44px;font-size:16px;text-shadow:0 0 8px var(--paper),0 0 18px var(--paper),0 0 30px var(--paper);transition:opacity 1.2s,color .4s,translate .8s var(--ease)}.sound[hidden]{display:none}.away .sound{translate:0 -42px}.viewing .sound{opacity:0;pointer-events:none;transition:opacity .4s}
 .string{display:block;width:36px;height:24px;overflow:hidden;color:var(--seal)}.string svg{display:block;width:96px;height:24px;overflow:visible}.string path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;vector-effect:non-scaling-stroke;transform:scaleY(.001);transform-origin:0 12px;transition:transform .9s var(--ease)}
-.sound.on .string path{transform:none}.sound.on .string svg{animation:string 1.9s linear infinite}.sound.wait .string{animation:wait 1s ease-in-out infinite alternate}@keyframes string{to{transform:translateX(-24px)}}@keyframes wait{to{opacity:.35}}
+.sound.on .string path{transform:none}.sound.on .string svg{animation:string 1.9s linear infinite}.sound.wait .string{animation:wait 1s ease-in-out infinite alternate}@keyframes due{50%{opacity:.3}}.sound.due .string{animation:due 2.6s ease-in-out infinite}@keyframes string{to{transform:translateX(-24px)}}@keyframes wait{to{opacity:.35}}
 .sound span{order:-1;margin-right:5px;transition:opacity .5s,border-color .3s}.past .sound:not(:hover,:focus-visible) span{opacity:0}@media(hover:none){.past .sound span{opacity:0!important}}.on-red .sound,.on-red .string{color:var(--sheet);text-shadow:none}.sound span{border-bottom:1.5px solid transparent}.sound:hover span{border-color:var(--seal)}
 .js:not(.open) .sound{opacity:0;pointer-events:none}
-
-/* Breakfast, painted as you scroll */
-.studio,.easel{display:contents}.paints .studio{display:block;position:relative}.by-hand,.run{display:none}
-.paints .making{display:block;padding:0}.paints .easel{position:sticky;top:0;height:100vh;height:100svh;display:block}.paints .run{display:block;height:480vh}
-.paints .making .paper{position:absolute;right:var(--gut);top:50%;width:min(68vw,126vh);translate:0 -50%;opacity:0;transition:opacity .35s}.paints .made .paper{opacity:1;transition:opacity .9s}
-.paints .by-hand{display:block;position:absolute;left:var(--gut);top:50%;translate:0 -50%;width:19vw;text-shadow:0 0 10px var(--sheet),0 0 22px var(--sheet),0 0 40px var(--sheet)}
-.by-hand p{margin-top:1em}.stroke{color:var(--seal);font:400 clamp(20px,1.6vw,28px)/1.25 var(--disp);margin-top:1.6em!important;min-height:2.6em;transition:opacity .26s}.stroke.gone{opacity:0}
-.paints .made .stroke{opacity:0}.paints .making figcaption{padding:0 var(--gut);margin:-4vh 0 0 auto;width:min(26em,60vw);max-width:none}
 
 .work figcaption{grid-column:var(--t);grid-row:1;align-self:end;padding-bottom:3vh;font-size:clamp(16px,1.12vw,18px);line-height:1.55;max-width:26em}
 .work figcaption.below{grid-row:2;padding:3.4vh 0 0}
@@ -167,7 +159,7 @@ footer{padding:0 var(--gut) max(48px,env(safe-area-inset-bottom));display:grid;g
 /* Chinese: heavier letters, more air between the lines, no slanting */
 .zh{--disp:"Noto Serif TC","Songti TC","PMingLiU",serif;--text:"PingFang TC","Microsoft JhengHei UI","Microsoft JhengHei","Noto Sans TC",sans-serif}
 .zh body{line-height:1.85;letter-spacing:.02em}.zh cite{font-style:normal}
-.zh :is(h2,h3,.family>blockquote,.close,.stroke){font-weight:900}.zh :is(.work,.v-words) blockquote{font-weight:700;line-height:1.62;font-size:clamp(20px,1.75vw,31px)}.zh .wordy .v-words blockquote{font-size:clamp(17px,1.3vw,23px)}
+.zh :is(h2,h3,.family>blockquote,.close){font-weight:900}.zh :is(.work,.v-words) blockquote{font-weight:700;line-height:1.62;font-size:clamp(20px,1.75vw,31px)}.zh .wordy .v-words blockquote{font-size:clamp(17px,1.3vw,23px)}
 .zh h2{font-size:clamp(46px,7.6vw,140px);line-height:1.16;letter-spacing:.03em}.zh #story h2{font-size:clamp(54px,9.4vw,172px)}.zh .stamp h2{font-size:clamp(54px,11vw,206px);line-height:1.12}.zh .label h2{font-size:clamp(36px,3.9vw,74px);line-height:1.15}
 .zh h3{line-height:1.25}.zh .family>blockquote{font-size:clamp(32px,4.2vw,80px);line-height:1.34;letter-spacing:.04em}.zh .places h2,.zh .life h2{max-width:none}
 
@@ -227,7 +219,6 @@ dialog :is(.v-nav,.v-close){opacity:0;transition:opacity .4s}.viewing dialog :is
   .work[data-shape=tall] .paper{width:84%}.work[data-shape=tall]:nth-of-type(even) .paper{margin-left:16%}
   .work[data-shape=wide] .paper{width:calc(100% + var(--gut)*1.2);margin-left:calc(var(--gut)*-.6)}
   .work figcaption,.work figcaption.below{padding:3.4vh 0 0}
-  .paints .run{height:400svh}.paints .making .paper{left:14px;right:14px;width:auto;margin:0;top:max(58%,var(--mid,0px))}.paints .by-hand{top:84px;translate:none;left:var(--gut);right:var(--gut);width:auto}.paints .by-hand h3{font-size:30px}.stroke{margin-top:.7em!important}.paints .making figcaption{margin:0;width:auto}
   .life{padding-top:24svh}.name{position:static;width:34vw;margin:9vh 0 0 auto}
   .river{margin-top:12vh}.river li{display:block;min-height:46vh;padding-left:22vw}.river li i,.river li:nth-child(odd) i,.river li:nth-child(even) i{left:7vw}.river li:nth-child(even) i{left:11vw}
   .river li:nth-child(n) div{padding:0;text-align:left}.still .river::before{left:7vw}
