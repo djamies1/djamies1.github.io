@@ -342,6 +342,7 @@
     if (swim.length) {
       pond.koi();
       for (const l of layers) if (hush > .97 && l.kind === 'words' && l.p >= 1 && l.now && onScreen(l.now)) pond.over([l.now[0], l.now[1] - sy, l.now[2], l.now[3]], { tex: l.tex, p: 1, em: l.em });
+      { const l = layers.find(l => l.kind === 'sign'); if (hush > .97 && l.p >= 1 && l.now && onScreen(l.now)) pond.over([l.now[0], l.now[1] - sy, l.now[2], l.now[3]], { tex: T.signature, p: 1, em: l.rect[3] * .30 / S.H }); }                       // her name shows through the koi too
       if (award.p >= 1 && award.box) { const t = award.text, r = [t[0], award.box.top - (t[3] - award.box.height) / 2, t[2], t[3]]; pond.over(r, { tex: award.tex, p: 1, em: award.em, light: 1, text: [r[0] + cam.x, r[1] + cam.y, r[2], r[3]] }); }
     }
     pond.end();
