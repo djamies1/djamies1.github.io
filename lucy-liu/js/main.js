@@ -275,7 +275,7 @@
   }
 
   /* ---------- opening: a drop falls, a koi swims out of it, she signs her name, and the red koi rises from her seal ---------- */
-  const intro = { t: 0, on: true, done: false };
+  const intro = { hold: .45, t: 0, on: true, done: false };
   const ring = (x, y, r, life, amp, seed = Math.random() * 40, wait = 0) => rings.push({ x: x + cam.x, y: y + cam.y, r, life, amp, seed, t: -wait });
   const spiral = (k, dt) => { const t = intro.t - .5; if (t > 3.1 || !intro.on) { k.script = null; k.speed = k.len * .8; k.go([{ x: W * .20, y: H * .68 }, { x: W * .48, y: H * .84 }], 7); return false; }
     const R = Math.min(W, H) * (.03 + .33 * ease(clamp(t / 2.4))), w = 2.5 - .34 * t, a = 2.5 * t - .17 * t * t - 1.2; k.x = W * .5 + Math.cos(a) * R * 1.35; k.y = H * .47 + Math.sin(a) * R; k.a = Math.atan2(Math.cos(a), -Math.sin(a) * 1.35); k.speed = R * w; k.turn = .7; k.burst = Math.max(k.burst, .5); return true; };
@@ -304,15 +304,16 @@
   }
 
   /* ---------- every frame ---------- */
+  let live = false;                                                                           // has the pond drawn anything yet? Until then the page is bare paper and a drop of ink
   function frame(now) {
     if (!running) return; requestAnimationFrame(frame); const real = (now - last) / 1000; last = now; glide.beat = performance.now(); glideStep(Math.min(real, .05)); if (document.hidden) return;
     let dt = clamp(real, .001, .1);
     if (pond && real < .6) keepUp(real);
-    try { tick(Math.min(dt, .04), now / 1000); viewer.step(Math.min(real, .12)); } catch (e) { console.error(e); fallBack(e); }
+    try { tick(Math.min(dt, .04), now / 1000); viewer.step(Math.min(real, .12)); if (!live) { live = true; requestAnimationFrame(() => root.classList.add('live')); } } catch (e) { console.error(e); fallBack(e); }
   }
   function tick(dt, now) {
     const y = Math.max(0, scrollY), dy = y - sy, jump = leap || Math.abs(dy) > H * 1.5; leap = false; sy = y; hush += ((hushed ? 0 : 1) - hush) * Math.min(1, dt * (hushed ? 6 : 3.2)); env.W = W; env.H = H; env.T += dt; canvas.style.transform = `translate3d(0,${sy}px,0)`; env.startle = Math.max(0, env.startle - dt * 1.4);
-    if (intro.on && (sy > H * .3 || !pond)) intro.on = false; if (!intro.done && pond) opening(dt);
+    if (intro.on && (sy > H * .3 || !pond)) intro.on = false; if (!intro.done && pond) { if (intro.on && intro.hold > 0) intro.hold -= dt; else opening(dt); }
     gallery.follow(); for (const l of layers) { l.now = l.rect && moved(l.rect); l.at = l.box && moved(l.box); }
     const pinned = (award?.rect ? clamp(sy - award.rect[1], 0, Math.max(0, award.rect[3] - H)) : 0) + gallery.held, cx = gallery.x * (gallery.on ? 1 : .45), mx = jump ? 0 : cx - cam.x, my = jump ? 0 : sy - pinned - cam.y; cam.x = cx; cam.y = sy - pinned;
     const ease7 = Math.min(1, dt * 7), t = Math.max(dt, .006); flow.x += (mx / t - flow.x) * ease7; flow.y += (my / t - flow.y) * ease7;
@@ -394,21 +395,28 @@
     window.__speak = change; }
 
   /* ---------- music: a guqin ----------
-     On from the start, unless this visitor has turned it off before. Browsers keep a page silent until the visitor clicks, taps or presses a key
-     (scrolling doesn't count), so it plays at once where it may, and otherwise begins with their first touch. */
-  { const b = $('.sound'), words = $('.sound span'), KEY = 'lucy-liu-music', TOUCHES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']; let on = false, due = true, busy = false, a = null, level = 0, fading = 0, rest = 0;
+     It may start by itself once in a visit, unless this visitor has turned it off before. Browsers keep a page silent until the visitor clicks, taps or
+     presses a key (scrolling doesn't count), so it plays at once where it may, and otherwise begins with their first touch.
+     After that only the button starts it. Leaving the tab stops it, and so does the end of the piece.
+     When it is off the recording is let go completely; otherwise a media key or a pair of headphones could start it again. */
+  { const b = $('.sound'), words = $('.sound span'), KEY = 'lucy-liu-music', TOUCHES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']; let on = false, due = true, busy = false, a = null, level = 0, fading = 0, place = 0;
     try { due = localStorage.getItem(KEY) !== 'off'; } catch (e) { /* not remembered, so on */ } const remember = v => { try { localStorage.setItem(KEY, v); } catch (e) { /* no harm */ } };
     const label = () => { words.textContent = zh ? (on ? '停止音樂' : '播放音樂') : on ? 'Pause music' : 'Play music'; }; speak(label);
-    const fade = (to, secs, then) => { clearInterval(fading); const from = level, t0 = performance.now(); fading = setInterval(() => { const t = clamp((performance.now() - t0) / (secs * 1000)); level = lerp(from, to, t); a.volume = level * level; if (t >= 1) { clearInterval(fading); then?.(); } }, 40); };
     const set = v => { on = v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); label(); };
-    const load = () => { if (a) return; a = new Audio('audio/yangguan.mp3'); a.preload = 'auto'; a.volume = .001; a.onpause = () => { if (on && !document.hidden && !a.ended) { clearInterval(fading); level = 0; set(false); } }; /* not quite silent: some browsers let silence play, then stop it as it rises */ a.onended = () => { rest = setTimeout(() => { if (on && !document.hidden) { a.currentTime = 0; play(); } }, 7000); }; a.onerror = () => { settle(); set(false); b.hidden = true; }; };
-    const play = (secs = 2.2) => { clearTimeout(rest); a.play().then(() => { b.classList.remove('wait'); if (on) fade(.85, secs); else a.pause(); }, () => { b.classList.remove('wait'); set(false); }); };
+    const fade = (to, secs, then) => { clearInterval(fading); const from = level, t0 = performance.now(), e = a; fading = setInterval(() => { const t = clamp((performance.now() - t0) / (secs * 1000)); level = lerp(from, to, t); e.volume = Math.max(.001, level * level); if (t >= 1) { clearInterval(fading); then?.(); } }, 40); };
+    const make = () => { const e = new Audio('audio/yangguan.mp3'), from = place; e.preload = 'auto'; e.volume = .001; /* not quite silent: some browsers let silence play, then stop it as it rises */
+      if (from > 1) e.addEventListener('loadedmetadata', () => { e.currentTime = from; }, { once: true });
+      e.onpause = () => { if (on && !e.ended) stop(0); }; e.onended = () => { stop(0); place = 0; }; e.onerror = () => { settle(); stop(0); b.hidden = true; }; return e; };
+    const letGo = () => { clearInterval(fading); const e = a; a = null; level = 0; b.classList.remove('wait'); if (!e) return; e.onpause = e.onended = e.onerror = null; e.pause(); e.removeAttribute('src'); e.load(); };
+    const stop = secs => { set(false); if (!a) return; place = a.currentTime; secs ? fade(0, secs, letGo) : letGo(); };
     /* starting by itself: try now, then again at each touch until the browser agrees */
     const settle = () => { due = false; b.classList.remove('due'); TOUCHES.forEach(n => removeEventListener(n, begin, true)); };
-    const begin = e => { if (!due || busy || document.hidden || e?.target?.closest?.('.sound')) return; load(); busy = true; a.play().then(() => { busy = false; if (!due) return; settle(); set(true); if (document.hidden) a.pause(); else fade(.85, 4); }, () => { busy = false; }); };
+    const begin = ev => { if (!due || busy || document.hidden || ev?.target?.closest?.('.sound')) return; busy = true; const e = a ||= make(); e.play().then(() => { busy = false; if (!due || e !== a) return; settle(); if (document.hidden) return letGo(); set(true); fade(.85, 4); }, () => { busy = false; }); };
     if (due) { b.classList.add('due'); TOUCHES.forEach(n => addEventListener(n, begin, { capture: true, passive: true })); addEventListener('load', () => setTimeout(begin, 1200)); }
-    b.onclick = () => { settle(); load(); set(!on); remember(on ? 'on' : 'off'); if (on) { b.classList.add('wait'); play(); } else { clearTimeout(rest); b.classList.remove('wait'); fade(0, .7, () => a.pause()); } };
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) begin(); if (!on || !a) return; if (document.hidden) { clearInterval(fading); clearTimeout(rest); a.pause(); level = 0; a.volume = 0; } else play(); }); b.hidden = false; }
+    b.onclick = () => { settle(); remember(on ? 'off' : 'on'); if (on) return stop(.6); set(true); b.classList.add('wait'); const e = a ||= make(); e.play().then(() => { if (e !== a) return; b.classList.remove('wait'); if (on) fade(.85, 1.8); }, () => { if (e === a && on) stop(0); }); };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) begin(); else if (on) stop(0); });
+    addEventListener('storage', e => { if (e.key === KEY && e.newValue === 'off') { settle(); if (on) stop(.6); } });                                          // turned off in another tab: off here too
+    b.hidden = false; }
 
   /* ---------- start ---------- */
   const status = m => { why = m; if (location.hash === '#check') { let b = $('#check-box'); if (!b) { b = el('pre', { id: 'check-box' }); b.style.cssText = 'position:fixed;z-index:99;left:12px;bottom:12px;margin:0;padding:12px 16px;background:#15161a;color:#fff;font:14px/1.5 Consolas,monospace;white-space:pre-wrap;max-width:90vw'; document.body.append(b); } b.textContent = m; } };
@@ -426,14 +434,15 @@
   async function water() {
     pond = window.Pond(canvas); if (!pond) throw new Error('no WebGL2'); S = pond.S; const dbg = pond.gl.getExtension('WEBGL_debug_renderer_info'), gpu = pond.gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : pond.gl.RENDERER);
     if (/swiftshader|llvmpipe|software|basic render/i.test(gpu) && !window.__hold) throw new Error('no graphics acceleration (' + gpu + ')');
-    const warm = rehearse(), B = window.BRUSH; let done = 0; const step = v => { $('#drop').style.setProperty('--p', .25 + .75 * ++done / 8); return v; }, tex = async (n, o) => step(pond.texture(await picture(B[n]), o));
+    const warm = rehearse(), B = window.BRUSH; let done = 0; const step = v => { $('#drop').style.setProperty('--p', .4 + .6 * ++done / 8); return v; }, tex = async (n, o) => step(pond.texture(await picture(B[n]), o));
     const patience = new Promise(r => setTimeout(r, 2500)), fonts = Promise.race([Promise.all([document.fonts.load('400 80px Gloock'), document.fonts.load('400 18px "Hanken Grotesk"')]).catch(() => {}), patience]);
     [T.fins, T.signature, T.leaf, T.coats] = await Promise.all([tex('fins', { one: true }), tex('signature'), tex('leaf', { one: true }), Promise.all(B.coats.map(async c => step(pond.texture(await picture(c))))), fonts]);
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fallBack(new Error('the graphics card was reset')); });
     await Promise.race([warm, new Promise(r => setTimeout(r, 1500))]);
     W = root.clientWidth; H = innerHeight; hatch(); fishMesh = pond.mesh(verts = new Float32Array(koi.length * Koi.verts * Koi.stride), new Uint16Array(koi.flatMap((_, i) => Koi.index.map(v => v + i * Koi.verts))), true, Koi.stride);
     root.classList.remove('still', 'sketch'); root.classList.add('wet'); build(); measure(); cam.y = sy = S.sy = Math.max(0, scrollY); env.pond = pond; layers.forEach(l => { if (l.kind === 'brush' && l.rect && l.rect[1] < H) l.wait = true; });
-    koi[0].place(W * .5, H * .47, 0); koi[0].script = spiral; if (sy > H * .4) { intro.on = false; koi.forEach(k => { k.script = null; }); } S.tint.splice(0, 3, ...rects.tints[0].c); status('Water running on ' + gpu); if (!location.hash.slice(1) || !byId[location.hash.slice(1)]) await viewer.rehearse().catch(() => {}); run();
+    koi[0].place(W * .5, H * .47, 0); koi[0].script = spiral; if (sy > H * .4) { intro.on = false; koi.forEach(k => { k.script = null; }); } S.tint.splice(0, 3, ...rects.tints[0].c); status('Water running on ' + gpu); if (document.hidden) await new Promise(r => document.addEventListener('visibilitychange', r, { once: true }));                      // opened in a tab behind this one: wait to be seen
+    if (!location.hash.slice(1) || !byId[location.hash.slice(1)]) await Promise.race([viewer.rehearse().catch(() => {}), new Promise(r => setTimeout(r, 2500))]); run();
     for (const n of ['leaves', 'reeds', 'camellia', 'willow', 'peony', 'wisteria', 'map', 'name']) await tex(n, { one: true }).then(t => { T[n] = t; }, () => {});
   }
   /* the water can't run here: ordinary ink words, and lighter koi drawn over them */
