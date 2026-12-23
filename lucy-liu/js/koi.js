@@ -5,7 +5,7 @@
    which is what makes the long tails trail and fold like silk. Positions are CSS pixels on screen, y down. */
 (() => {
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
-  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const wrap = a => a - TAU * Math.round(a / TAU);
   const N = 24;                                                    // joints in the spine
   /* half width of the body, nose to tail root, as a share of its length */
   const SHAPE = [[0, .054], [.03, .064], [.07, .080], [.13, .099], [.20, .113], [.30, .126], [.40, .128], [.52, .116], [.64, .093], [.76, .066], [.87, .043], [1, .031]];
@@ -117,25 +117,35 @@
 
     /* ---------- the shape to draw ---------- */
     mesh() {
-      const v = this.v, L = this.len; let o = 0; const put = (x, y, u, w, a, b, kind, ink) => { v[o++] = x; v[o++] = y; v[o++] = u; v[o++] = w; v[o++] = a; v[o++] = b; v[o++] = kind; v[o++] = ink; };
-      const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+      const v = this.v, L = this.len, { RX, RY } = this; let o = 0;
       const fin = n => {
-        const { f } = n, R = f.rays, J = f.joints, nu = (J - 1) * ALONG, nv = (R - 1) * ACROSS, g = (A, r, k) => A[clamp(r, 0, R - 1) * J + clamp(k, 0, J - 1)];
+        const { f, x, y } = n, R = f.rays, J = f.joints, nu = (J - 1) * ALONG, nv = (R - 1) * ACROSS, kind = f.back ? 2 : 0, ink = f.ink;
         for (let i = 0; i <= nu; i++) {
-          const kk = Math.min(J - 2, Math.floor(i / ALONG)), kt = i / ALONG - kk;
-          for (let r = -1; r <= R; r++) { const q = clamp(r, 0, R - 1); tmpX[r + 1] = cr(g(n.x, q, kk - 1), g(n.x, q, kk), g(n.x, q, kk + 1), g(n.x, q, kk + 2), kt); tmpY[r + 1] = cr(g(n.y, q, kk - 1), g(n.y, q, kk), g(n.y, q, kk + 1), g(n.y, q, kk + 2), kt); }
-          for (let j = 0; j <= nv; j++) { const rr = Math.min(R - 2, Math.floor(j / ACROSS)), rt = j / ACROSS - rr, u = i / nu, w = j / nv; put(cr(tmpX[rr], tmpX[rr + 1], tmpX[rr + 2], tmpX[rr + 3], rt), cr(tmpY[rr], tmpY[rr + 1], tmpY[rr + 2], tmpY[rr + 3], rt), u, (f.art + clamp(w, .012, .988)) / 8, u, w, f.back ? 2 : 0, f.ink); }
+          const kk = Math.min(J - 2, i / ALONG | 0), c = curve(i / ALONG - kk), c0 = c[0], c1 = c[1], c2 = c[2], c3 = c[3], u = i / nu, k0 = Math.max(0, kk - 1), k2 = kk + 1, k3 = Math.min(J - 1, kk + 2);
+          for (let r = 0; r < R; r++) { const b = r * J; tmpX[r + 1] = c0 * x[b + k0] + c1 * x[b + kk] + c2 * x[b + k2] + c3 * x[b + k3]; tmpY[r + 1] = c0 * y[b + k0] + c1 * y[b + kk] + c2 * y[b + k2] + c3 * y[b + k3]; }
+          tmpX[0] = tmpX[1]; tmpY[0] = tmpY[1]; tmpX[R + 1] = tmpX[R]; tmpY[R + 1] = tmpY[R];
+          for (let j = 0; j <= nv; j++) {
+            const r = Math.min(R - 2, j / ACROSS | 0), d = curve(j / ACROSS - r), w = j / nv;
+            v[o] = d[0] * tmpX[r] + d[1] * tmpX[r + 1] + d[2] * tmpX[r + 2] + d[3] * tmpX[r + 3]; v[o + 1] = d[0] * tmpY[r] + d[1] * tmpY[r + 1] + d[2] * tmpY[r + 2] + d[3] * tmpY[r + 3];
+            v[o + 2] = u; v[o + 3] = (f.art + (w < .012 ? .012 : w > .988 ? .988 : w)) / 8; v[o + 4] = u; v[o + 5] = w; v[o + 6] = kind; v[o + 7] = ink; o += 8;
+          }
         }
       };
       for (const n of this.fins) if (n.f.under) fin(n);
-      for (let i = 0; i < BODY_U; i++) { const s = i / (BODY_U - 1); for (let j = 0; j < BODY_V; j++) { const t = (j / (BODY_V - 1) * 2 - 1) * 1.28, p = this.at(s, t); put(p[0], p[1], s, t, s, t, 1, 1); } }
+      for (let i = 0; i < BODY_U; i++) {
+        const s = i / (BODY_U - 1), q = s * (N - 1), k = Math.min(N - 2, q | 0), h = q - k, cx = lerp(RX[k], RX[k + 1], h), cy = lerp(RY[k], RY[k + 1], h), p = Math.max(0, k - 1), e = Math.min(N - 1, k + 2);
+        const dx = RX[e] - RX[p], dy = RY[e] - RY[p], d = Math.hypot(dx, dy) || 1, w = GIRTH[i] * L, sx = dy / d * w, sy = dx / d * w;
+        for (let j = 0; j < BODY_V; j++) { const t = (j / (BODY_V - 1) * 2 - 1) * 1.28; v[o] = cx - sx * t; v[o + 1] = cy + sy * t; v[o + 2] = s; v[o + 3] = t; v[o + 4] = s; v[o + 5] = t; v[o + 6] = 1; v[o + 7] = 1; o += 8; }
+      }
       for (const n of this.fins) if (!n.f.under) fin(n);
       return v;
     }
     /* rough outline, for keeping clear of things */
     get tail() { return [this.RX[N - 1], this.RY[N - 1]]; }
   }
-  const tmpX = new Float32Array(12), tmpY = new Float32Array(12);
+  const tmpX = new Float64Array(12), tmpY = new Float64Array(12), GIRTH = Array.from({ length: BODY_U }, (_, i) => width(i / (BODY_U - 1)));
+  /* smooth curve through four points: how much each counts at t. Only a handful of different t are ever asked for */
+  const curves = new Map(), curve = t => { let c = curves.get(t); if (!c) { const a = t * t, b = a * t; curves.set(t, c = [.5 * (-t + 2 * a - b), .5 * (2 - 5 * a + 3 * b), .5 * (t + 4 * a - 3 * b), .5 * (-a + b)]); } return c; };
 
   /* triangle list for one fish; the same for all of them */
   Koi.stride = 8;

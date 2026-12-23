@@ -25,8 +25,8 @@
   $$('.work').forEach((f, i) => {
     const w = byId[f.dataset.id], cap = $('figcaption', f), [iw, ih] = A.size[w.id];
     const img = el('img', { alt: w.alt, loading: 'lazy', decoding: 'async', width: iw, height: ih }), b = el('button', { type: 'button', className: 'paper' }, img);
-    img.sizes = '(max-width:820px) 90vw, 55vw'; img.srcset = `img/${w.id}-md.webp ${iw}w, img/${w.id}-full.webp ${iw * 2}w`; img.src = `img/${w.id}-md.webp`; img.style.setProperty('--sx', 20 + (i * 37) % 60 + '%'); img.style.setProperty('--sy', 15 + (i * 53) % 65 + '%');
-    b.dataset.open = w.id; speak(() => { img.alt = say.alt(w); b.setAttribute('aria-label', say.look(w)); }); f.dataset.shape = w.w > w.h * 1.15 ? 'wide' : w.h > w.w * 1.15 ? 'tall' : 'square'; f.prepend(b);
+    img.sizes = '(max-width:820px) 90vw, 55vw'; img.srcset = `img/${w.id}-md.webp ${iw}w, img/${w.id}-full.webp ${iw * 2}w`; img.src = `img/${w.id}-md.webp`;
+    b.dataset.open = w.id; speak(() => { img.alt = say.alt(w); b.setAttribute('aria-label', say.look(w)); }); f.dataset.shape = w.w > w.h * 1.15 ? 'wide' : w.h > w.w * 1.15 ? 'tall' : 'square'; ($('.easel', f) || f).prepend(b); b.append(el('i', { className: 'veil a' }), el('i', { className: 'veil b' })); b.style.setProperty('--sx', 20 + (i * 37) % 60 + '%'); b.style.setProperty('--sy', 15 + (i * 53) % 65 + '%');
     if (cap && !('plain' in f.dataset)) { const c = el('button', { type: 'button', className: 'closer' }), b1 = el('b'), y = el('span'); c.dataset.open = w.id; cap.append(el('p', { className: 'tag' }, b1, y, c)); speak(() => { [b1.textContent, y.textContent] = say.tag(w); c.textContent = say.closer(); c.setAttribute('aria-label', say.look(w)); }); }
   });
   const list = $('.list ul'), pins = $('.pins'), peek = $('.peek'), nudge = { 'summer-gloria-2': [.008, .016], breakfast: [-.012, -.004], 'purple-attraction': [.014, .012], 'outside-the-window': [-.006, -.006] };
@@ -89,13 +89,13 @@
       else { const r = e.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; w = e.offsetWidth; h = e.offsetHeight; }
       return !w || y + h / 2 < -20 || y - h / 2 > innerHeight + 20 || x + w / 2 < -20 || x - w / 2 > innerWidth + 20 ? null : { x, y, w, h, turn };
     },
-    take: (s, up) => { (s.el || s).style.visibility = up ? 'hidden' : ''; if (s.el) { s.up = up; if (up) { s.el.classList.add('in', 'done'); s.landed = s.inked = true; } } },
+    take: (s, up) => { (s.el || s).style.visibility = up ? 'hidden' : ''; if (s.live) { making.solid = 1; making.view = null; } if (s.el) { s.up = up; if (up) { s.el.classList.add('in', 'done'); s.landed = s.inked = true; } } },
     hush: on => { hushed = on; if (on) glide.stop(); },
     /* bring the page to where this painting lives, while nobody can see it move */
     goHome: id => {
       leap = true; if (where === 'gallery') { const i = WORKS.findIndex(w => w.id === id), b = $$('button', gallery.hand)[i], r = b.getBoundingClientRect(), x = clamp(gallery.x + r.left + r.width / 2 - innerWidth / 2, 0, gallery.far); if (gallery.on) scrollTo({ top: gallery.top + x / gallery.far * gallery.span + .5, behavior: 'instant' }); else gallery.hand.scrollLeft = x; }
-      else if (where === 'story') { const r = $(`.work[data-id="${id}"] .paper`).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + r.height / 2 - innerHeight / 2, behavior: 'instant' }); }
-      gallery.follow();
+      else if (where === 'story') toWork(id);
+      gallery.follow(); making.follow(1);
     },
     /* the water feels a sheet leave it, or settle on it */
     stir: (p, k) => { if (!pond || !running) return; ring(p.x, p.y, Math.max(p.w, p.h) * .62, 2.4, .9 * k); for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283, c = Math.cos(a), s = Math.sin(a); pond.push(p.x + c * p.w * .5, p.y + s * p.h * .5, Math.min(p.w, p.h) * .16, c * 260 * k, s * 260 * k, .5); } env.startle = Math.max(env.startle, .5 * k); },
@@ -107,12 +107,14 @@
       $('.v-hint', label).textContent = hinted ? '' : say.hint(); hinted = true; label.classList.remove('tight'); if (innerWidth > 820 && label.scrollHeight > label.clientHeight + 4) label.classList.add('tight');
     }
   });
+  /* bring the page to a painting's place in the story. Breakfast is only finished at the end of its scene */
+  function toWork(id) { if (root.classList.contains('paints') && making.el.dataset.id === id) { scrollTo({ top: making.el.getBoundingClientRect().top + scrollY + $('.run').offsetHeight, behavior: 'instant' }); making.p = 1; return; } const r = $(`.work[data-id="${id}"] .paper`).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + r.height / 2 - innerHeight / 2, behavior: 'instant' }); }
   const openWork = (id, from) => { where = from?.closest('.hall') ? 'gallery' : from?.closest('.list,.pins') ? 'map' : 'story'; viewer.show(id, from); };
   /* sending someone the page, or one painting. Only offered where the page has an address of its own to send */
   { const own = window.top === window && /^https?:$/.test(location.protocol), here = location.origin + location.pathname;
     const send = async (b, title, url) => { try { if (touch && navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); const t = b.textContent; b.textContent = say.copied(); setTimeout(() => { b.textContent = t; }, 2200); } } catch (e) { /* closed without sharing */ } };
     const one = $('.v-share'), page = $('.share-page'); one.hidden = page.hidden = !own; one.onclick = () => send(one, say.by(byId[viewer.id]), here + '#' + viewer.id); page.onclick = () => send(page, document.title, here); }
-  const fromAddress = () => { const id = location.hash.slice(1); if (byId[id] && !viewer.open) { where = 'story'; const r = $(`.work[data-id="${id}"] .paper`).getBoundingClientRect(); leap = true; scrollTo({ top: r.top + scrollY + r.height / 2 - innerHeight / 2, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(() => viewer.show(id))); } };
+  const fromAddress = () => { const id = location.hash.slice(1); if (byId[id] && !viewer.open) { where = 'story'; leap = true; toWork(id); requestAnimationFrame(() => requestAnimationFrame(() => viewer.show(id))); } };
   addEventListener('hashchange', fromAddress);
 
   /* ---------- scrolling ----------
@@ -139,9 +141,32 @@
   const navs = $$('.bar nav a'), seen = new IntersectionObserver(es => es.forEach(e => { const a = navs.find(n => n.hash === '#' + e.target.id); if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), { rootMargin: '-50% 0px -50% 0px' });
   $$('main>section').forEach(s => seen.observe(s));
 
-  /* paintings soak into their paper the first time you reach them */
-  const sheets = $$('.paper').map((e, i) => ({ el: e, img: $('img', e), base: +(e.parentNode.dataset.tilt || 0), x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0, dx: 0, dy: 0, turn: 0, seed: i * 2.4, landed: false }));
-  { const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); const s = sheets.find(s => s.el === e.target), go = () => { s.el.classList.add('in'); s.landed = true; setTimeout(() => s.el.classList.add('done'), 3200); }; s.img.loading = 'eager'; Promise.race([s.img.decode(), new Promise(r => setTimeout(r, 2500))]).then(go, go); }), { rootMargin: '0px 0px -3% 0px' }); sheets.forEach(s => io.observe(s.el)); }
+  /* paintings soak into their paper the first time you reach them. The soft hole is a tiny picture made here: a CSS gradient would stop the page for a tenth of a second the first time it is drawn */
+  { const c = el('canvas', { width: 128, height: 128 }), g = c.getContext('2d'), d = g.createImageData(128, 128); for (let i = 0; i < 16384; i++) { const r = Math.hypot(i % 128 - 63.5, (i >> 7) - 63.5) / 63.5 / .95, a = clamp((r - .08) / .74); d.data.set([246, 244, 236, a * a * (3 - 2 * a) * 255], i * 4); } g.putImageData(d, 0, 0); root.style.setProperty('--hole', `url(${c.toDataURL()})`); }
+  const sheets = $$('.paper').map((e, i) => ({ el: e, img: $('img', e), base: +(e.parentNode.dataset.tilt || 0), x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0, dx: 0, dy: 0, turn: 0, seed: i * 2.4, landed: false, live: !!e.closest('.making') }));
+  { const go = s => { s.el.classList.add('in'); s.landed = true; setTimeout(() => s.el.classList.add('done'), 3000); };
+    const near = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; near.unobserve(e.target); const s = sheets.find(s => s.el === e.target); if (!s.landed) s.el.classList.add('near'); s.img.loading = 'eager'; s.ready = s.img.decode().catch(() => {}); }), { rootMargin: '90% 0px' });                        // unpacked before it is needed
+    const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); const s = sheets.find(s => s.el === e.target); Promise.race([s.ready || s.img.decode().catch(() => {}), new Promise(r => setTimeout(r, 2500))]).then(() => go(s)); }), { rootMargin: '0px 0px -3% 0px' });
+    sheets.forEach(s => { near.observe(s.el); if (s.live) { s.el.classList.add('in', 'done'); s.landed = s.inked = true; } else io.observe(s.el); }); }
+
+  /* ---------- watching Breakfast being painted ----------
+     Scrolling moves the brush. The view follows it in close, then draws back to the whole sheet, and the real painting takes over from the drawn one. */
+  const making = { el: $('.making'), easel: $('.easel'), says: $('.stroke'), sheet: $('.making .paper'), on: false, top: 0, span: 1, held: 0, p: 0, want: 0, solid: 0, tex: null, lost: false, tall: 0, look: [[.5, .5, 1], [.5, .5, 1]], view: null, step: -1 };
+  const STROKES = ['The first carp, in pale wash', 'The second', 'Dark ink: the back, the scales, the eyes', 'Reeds', 'Shrimp', 'Her name, and her seals', 'Finished'], TURNS = [.135, .335, .575, .745, .90, .995];
+  if (!calmMotion) root.classList.add('paints');                                               // its room is kept from the start, so the page never shifts as it loads
+  making.say = () => { making.says.textContent = zh ? ZH.strokes[Math.max(0, making.step)] : STROKES[Math.max(0, making.step)]; }; spoken.push(making.say);
+  making.follow = dt => {
+    const m = making; m.held = m.on ? clamp(scrollY - m.top, 0, m.span) : 0; if (!m.on) return; const lead = innerHeight * .3; m.want = m.tex || m.lost ? clamp((scrollY - m.top + lead) / (m.span * .93 + lead)) : +(m.p >= 1); const near = scrollY > m.top - innerHeight * 1.2 && scrollY < m.top + m.span + innerHeight * 1.4;
+    m.p = near ? m.p + clamp((m.want - m.p) * (1 - Math.exp(-dt * 7)), -dt * .9, dt * .45) : m.want; if (m.want >= 1 && m.p > .998) m.p = 1;
+    const step = TURNS.filter(t => m.p >= t).length; if (step !== m.step) { m.step = step; m.says.classList.add('gone'); setTimeout(() => { m.say(); m.says.classList.remove('gone'); }, 260); }
+    const made = m.p >= 1 && (!m.view || m.view[2] < 1.004); m.el.classList.toggle('made', made); m.solid = made ? Math.min(1, m.solid + dt / 1.1) : 0;
+  };
+  /* the frame it is seen through (the finished sheet's own place; taller on a phone, where the sheet is small) and where the whole sheet lies behind that frame */
+  making.pose = dt => {
+    const m = making, r = m.sheet.getBoundingClientRect(); const L = m.look, at = m.p * (L.length - 1), i = Math.min(L.length - 2, at | 0), g = L[i].map((v, k) => lerp(v, L[i + 1][k], at - i)), soft = 1 - Math.exp(-dt * 3.2); m.view = m.view && dt < 1 ? m.view.map((v, k) => v + (g[k] - v) * soft) : g; if (m.p >= 1 && m.view[2] < 1.004) m.view = [.5, .5, 1];
+    const [fx, fy, z] = m.view, w = r.width * z, h = r.height * z, fh = Math.max(r.height, Math.min(m.tall, h)), top = r.top + r.height / 2 - fh / 2, x = clamp(r.left + r.width / 2 - fx * w, r.right - w, r.left), y = clamp(top + fh / 2 - fy * h, top + fh - h, top);
+    return { frame: [r.left, top, r.width, fh], sheet: [x, y, w, h], settled: z < 1.004 };
+  };
 
   /* ---------- the pond ---------- */
   let canvas = $('#water'), pond = null, S = null, sketch = null, running = false, W = 1, H = 1, sy = 0, why = '';
@@ -155,9 +180,9 @@
 
   const picture = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('picture')); i.src = src; });
   /* where things are on the page. Those inside the gallery are marked, because the walk moves them: g 1 = its title, g 2 = in the row of paintings */
-  const marked = (r, e) => { r.g = e.closest('.hand') ? 2 : e.closest('.reel') ? 1 : 0; return r; };
+  const marked = (r, e) => { r.g = e.closest('.easel') ? 3 : e.closest('.hand') ? 2 : e.closest('.reel') ? 1 : 0; return r; };
   const pageRect = e => { const r = e.getBoundingClientRect(); return marked([r.left + scrollX, r.top + scrollY, r.width, r.height], e); };
-  const moved = r => r.g ? [r[0] - (gallery.on || r.g === 2 ? gallery.x : 0), r[1] + gallery.held, r[2], r[3]] : r;
+  const moved = r => r.g === 3 ? [r[0], r[1] + making.held, r[2], r[3]] : r.g ? [r[0] - (gallery.on || r.g === 2 ? gallery.x : 0), r[1] + gallery.held, r[2], r[3]] : r;
   const onScreen = (r, m = 0) => r[1] + r[3] > sy - m && r[1] < sy + H + m, shows = r => (Math.min(r[1] + r[3], sy + H) - Math.max(r[1], sy)) / Math.min(r[3], H);
 
   /* draw a heading to a texture, exactly where the browser laid it out */
@@ -181,13 +206,14 @@
   function measure() {
     W = root.clientWidth; const probe = $('#stage'); H = innerHeight; if (touch) { probe.style.setProperty('height', '100lvh'); H = Math.max(H, probe.clientHeight); probe.style.removeProperty('height'); }
     const M = pond ? (touch ? 96 : 56) : 0; canvas.style.height = H + 2 * M + 'px'; canvas.style.top = -M + 'px'; lastW = W; if (pond) pond.size(W, H, touch, M); else sketch?.size(W, H);
-    gallery.measure();
-    for (const s of sheets) { s.el.style.transform = 'none'; s.r = pageRect(s.el); s.img.sizes = Math.round(s.r[2]) + 'px'; }
+    making.on = !!pond && !making.lost; root.classList.toggle('paints', making.on); making.easel.style.position = 'relative'; gallery.measure();
+    { const r = making.el.getBoundingClientRect(); making.top = r.top + scrollY; making.span = Math.max(1, $('.run').offsetHeight); if (making.on) { const e = making.easel.getBoundingClientRect(), s = making.sheet.getBoundingClientRect(), words = making.says.getBoundingClientRect(), low = words.bottom + 12 + s.height / 2, mid = innerWidth > 820 ? s.top + s.height / 2 : Math.max(e.top + e.height * .58, low); making.easel.style.setProperty('--mid', Math.round(low - e.top) + 'px'); making.tall = innerWidth > 820 ? s.height : 2 * Math.min(mid - words.top - words.height - 10, e.bottom - 18 - mid); } }
+    for (const s of sheets) { if (s.live) { s.r = null; continue; } s.el.style.transform = 'none'; s.r = pageRect(s.el); s.img.sizes = Math.round(s.r[2]) + 'px'; }
     for (const l of layers) { if (l.kind === 'words' && pond) { pond.free(l.tex); Object.assign(l, wordsTexture(l.el)); } else l.rect = pageRect(l.el); l.box = pageRect(l.el); if (!l.box[2]) l.rect = l.box = null; }
     /* sticky: measure it as if the section had just arrived */
     const st = $('.stamp'); st.style.position = 'relative'; if (pond) { pond.free(award.tex); const t = wordsTexture(award.h2); Object.assign(award, { tex: t.tex, text: t.rect, em: t.em }); } award.rect = pageRect(award.el); st.style.position = '';
     rects.calm = $$('[data-calm]').map(pageRect); rects.rain = $$('[data-rain]').map(pageRect); rects.tints = $$('[data-tint]').map(e => ({ r: pageRect(e), c: e.dataset.tint.split(',').map(v => v / 255) })); rects.koi = $$('[data-koi]').map(e => ({ r: pageRect(e), n: +e.dataset.koi, gather: 'gather' in e.dataset }));
-    gallery.hall.style.position = ''; gallery.follow();
+    making.easel.style.position = ''; gallery.hall.style.position = ''; gallery.follow(); making.follow(1);
     /* the river runs through the marker beside each event */
     if (pond) {
       const P = $$('.river li i').map(e => { const r = pageRect(e); return [r[0], r[1]]; }), box = pageRect($('.river')), narrow = W < 821, amp = narrow ? W * .045 : W * .05, hw = narrow ? 13 : clamp(W * .021, 16, 38);
@@ -307,8 +333,8 @@
   function tick(dt, now) {
     const y = Math.max(0, scrollY), dy = y - sy, jump = leap || Math.abs(dy) > H * 1.5; leap = false; sy = y; hush += ((hushed ? 0 : 1) - hush) * Math.min(1, dt * (hushed ? 6 : 3.2)); env.W = W; env.H = H; env.T += dt; canvas.style.transform = `translate3d(0,${sy}px,0)`; env.startle = Math.max(0, env.startle - dt * 1.4);
     if (intro.on && (sy > H * .3 || !pond)) intro.on = false; if (!intro.done && pond) opening(dt);
-    gallery.follow(); for (const l of layers) { l.now = l.rect && moved(l.rect); l.at = l.box && moved(l.box); }
-    const pinned = (award?.rect ? clamp(sy - award.rect[1], 0, Math.max(0, award.rect[3] - H)) : 0) + gallery.held, cx = gallery.x * (gallery.on ? 1 : .45), mx = jump ? 0 : cx - cam.x, my = jump ? 0 : sy - pinned - cam.y; cam.x = cx; cam.y = sy - pinned;
+    gallery.follow(); making.follow(dt); for (const l of layers) { l.now = l.rect && moved(l.rect); l.at = l.box && moved(l.box); }
+    const pinned = (award?.rect ? clamp(sy - award.rect[1], 0, Math.max(0, award.rect[3] - H)) : 0) + gallery.held + making.held, cx = gallery.x * (gallery.on ? 1 : .45), mx = jump ? 0 : cx - cam.x, my = jump ? 0 : sy - pinned - cam.y; cam.x = cx; cam.y = sy - pinned;
     const ease7 = Math.min(1, dt * 7), t = Math.max(dt, .006); flow.x += (mx / t - flow.x) * ease7; flow.y += (my / t - flow.y) * ease7;
     direct(dt); for (const k of koi) { k.shift(mx * CARRY, my * CARRY, mx, my); if (k.want || k.show > .02) k.step(dt, env); }
     float(dt); root.classList.toggle('past', sy > H * .6); if (Math.abs(dy) > .5) { away = clamp(away + dy, 0, 160); root.classList.toggle('away', away > 120 && sy > H * .5); }
@@ -344,6 +370,11 @@
       for (const l of layers) if (hush > .97 && l.kind === 'words' && l.p >= 1 && l.now && onScreen(l.now)) pond.over([l.now[0], l.now[1] - sy, l.now[2], l.now[3]], { tex: l.tex, p: 1, em: l.em });
       { const l = layers.find(l => l.kind === 'sign'); if (hush > .97 && l.p >= 1 && l.now && onScreen(l.now)) pond.over([l.now[0], l.now[1] - sy, l.now[2], l.now[3]], { tex: T.signature, p: 1, em: l.rect[3] * .30 / S.H }); }                       // her name shows through the koi too
       if (award.p >= 1 && award.box) { const t = award.text, r = [t[0], award.box.top - (t[3] - award.box.height) / 2, t[2], t[3]]; pond.over(r, { tex: award.tex, p: 1, em: award.em, light: 1, text: [r[0] + cam.x, r[1] + cam.y, r[2], r[3]] }); }
+    }
+    /* the painting being made lies on top of the koi */
+    if (making.on && making.solid < 1 && onScreen([0, making.top, W, making.span + H], 40)) {
+      const v = making.pose(dt); if (making.tex) pond.paper(v.frame, { ...making.tex, sheet: v.sheet, p: making.p, show: hush });
+      const sealed = making.p > .972 && making.p < 1; if (sealed && !making.sealed) { const r = making.sheet.getBoundingClientRect(); ring(r.right - 20, r.bottom - 20, r.width * .5, 2.6, .8); env.startle = .5; } making.sealed = sealed || making.p >= 1;
     }
     pond.end();
   }
@@ -387,6 +418,18 @@
     if (ZH) { b.hidden = false; label(); b.onclick = () => change(!zh); let want = location.hash === '#zh'; try { want ||= localStorage.getItem('lucy-liu-language') === 'zh'; } catch (e) { /* as above */ } if (want) window.addEventListener('load', () => setTimeout(() => change(true), 300)); }
     window.__speak = change; }
 
+  /* ---------- music: a guqin, only when asked for ---------- */
+  { const b = $('.sound'), words = $('.sound span'); let on = false, a = null, level = 0, fading = 0, rest = 0;
+    const label = () => { words.textContent = zh ? (on ? '停止音樂' : '播放音樂') : on ? 'Pause music' : 'Play music'; }; speak(label);
+    const fade = (to, secs, then) => { clearInterval(fading); const from = level, t0 = performance.now(); fading = setInterval(() => { const t = clamp((performance.now() - t0) / (secs * 1000)); level = lerp(from, to, t); a.volume = level * level; if (t >= 1) { clearInterval(fading); then?.(); } }, 40); };
+    const set = v => { on = v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); label(); };
+    const play = () => { clearTimeout(rest); a.play().then(() => { b.classList.remove('wait'); if (on) fade(.85, 2.2); else a.pause(); }, () => { b.classList.remove('wait'); set(false); }); };
+    b.onclick = () => {
+      if (!a) { a = new Audio('audio/yangguan.mp3'); a.preload = 'auto'; a.volume = 0; a.onended = () => { rest = setTimeout(() => { if (on && !document.hidden) { a.currentTime = 0; play(); } }, 7000); }; a.onerror = () => { b.classList.remove('wait'); set(false); b.hidden = true; }; }
+      set(!on); if (on) { b.classList.add('wait'); play(); } else { clearTimeout(rest); b.classList.remove('wait'); fade(0, .7, () => a.pause()); }
+    };
+    document.addEventListener('visibilitychange', () => { if (!on || !a) return; if (document.hidden) { clearInterval(fading); clearTimeout(rest); a.pause(); level = 0; a.volume = 0; } else play(); }); b.hidden = false; }
+
   /* ---------- start ---------- */
   const status = m => { why = m; if (location.hash === '#check') { let b = $('#check-box'); if (!b) { b = el('pre', { id: 'check-box' }); b.style.cssText = 'position:fixed;z-index:99;left:12px;bottom:12px;margin:0;padding:12px 16px;background:#15161a;color:#fff;font:14px/1.5 Consolas,monospace;white-space:pre-wrap;max-width:90vw'; document.body.append(b); } b.textContent = m; } };
   let verts = null;
@@ -394,25 +437,35 @@
   const run = () => { running = true; requestAnimationFrame(t => { last = t; frame(t); }); let timer; const again = () => { clearTimeout(timer); timer = setTimeout(() => { measure(); if (running) tick(.001, performance.now() / 1000); }, 180); };
     addEventListener('resize', () => { if (root.clientWidth !== lastW || !touch) again(); }); let ph = document.body.scrollHeight; new ResizeObserver(() => { const h = document.body.scrollHeight; if (Math.abs(h - ph) > 2) { ph = h; again(); } }).observe($('#page')); };
 
+  /* The first time a browser draws a picture, or paper soaking, it stops to work out how (over a tenth of a second). Have it do that while the ink drop is still loading, too faint to see */
+  function rehearse() {
+    const s = sheets.find(s => !s.live), box = el('div', { className: 'rehearsal in near' }); box.setAttribute('aria-hidden', 'true'); const a = el('i', { className: 'veil a' }), b = el('i', { className: 'veil b' }), pic = el('img', { alt: '', src: s.img.src }); box.append(pic, a, b);
+    return pic.decode().catch(() => {}).then(() => { document.body.append(box); setTimeout(() => box.classList.add('lean'), 120); return new Promise(r => setTimeout(() => { box.remove(); r(); }, 420)); });
+  }
+
   async function water() {
     pond = window.Pond(canvas); if (!pond) throw new Error('no WebGL2'); S = pond.S; const dbg = pond.gl.getExtension('WEBGL_debug_renderer_info'), gpu = pond.gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : pond.gl.RENDERER);
     if (/swiftshader|llvmpipe|software|basic render/i.test(gpu) && !window.__hold) throw new Error('no graphics acceleration (' + gpu + ')');
-    const B = window.BRUSH; let done = 0; const step = v => { $('#drop').style.setProperty('--p', .25 + .75 * ++done / 8); return v; }, tex = async (n, o) => step(pond.texture(await picture(B[n]), o));
+    const warm = rehearse(), B = window.BRUSH; let done = 0; const step = v => { $('#drop').style.setProperty('--p', .25 + .75 * ++done / 8); return v; }, tex = async (n, o) => step(pond.texture(await picture(B[n]), o));
     const patience = new Promise(r => setTimeout(r, 2500)), fonts = Promise.race([Promise.all([document.fonts.load('400 80px Gloock'), document.fonts.load('400 18px "Hanken Grotesk"')]).catch(() => {}), patience]);
     [T.fins, T.signature, T.leaf, T.coats] = await Promise.all([tex('fins', { one: true }), tex('signature'), tex('leaf', { one: true }), Promise.all(B.coats.map(async c => step(pond.texture(await picture(c))))), fonts]);
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fallBack(new Error('the graphics card was reset')); });
+    await Promise.race([warm, new Promise(r => setTimeout(r, 1500))]);
     W = root.clientWidth; H = innerHeight; hatch(); fishMesh = pond.mesh(verts = new Float32Array(koi.length * Koi.verts * Koi.stride), new Uint16Array(koi.flatMap((_, i) => Koi.index.map(v => v + i * Koi.verts))), true, Koi.stride);
     root.classList.remove('still', 'sketch'); root.classList.add('wet'); build(); measure(); cam.y = sy = S.sy = Math.max(0, scrollY); env.pond = pond; layers.forEach(l => { if (l.kind === 'brush' && l.rect && l.rect[1] < H) l.wait = true; });
     koi[0].place(W * .5, H * .47, 0); koi[0].script = spiral; if (sy > H * .4) { intro.on = false; koi.forEach(k => { k.script = null; }); } S.tint.splice(0, 3, ...rects.tints[0].c); status('Water running on ' + gpu); if (!location.hash.slice(1) || !byId[location.hash.slice(1)]) await viewer.rehearse().catch(() => {}); run();
     for (const n of ['leaves', 'reeds', 'camellia', 'willow', 'peony', 'wisteria', 'map', 'name']) await tex(n, { one: true }).then(t => { T[n] = t; }, () => {});
+    /* the paint-along is fetched last, in its own file */
+    await new Promise(done => { const s = el('script', { src: 'js/breakfast.js' }); s.onload = s.onerror = done; document.body.append(s); }); const F = window.BREAKFAST;
+    try { const made = {}; for (const n of ['paper', 'wash', 'times', 'colour']) { const im = await picture(F[n]); await new Promise(requestAnimationFrame); made[n] = pond.texture(im); } making.look = F.look; making.tex = made; } catch (e) { making.lost = true; measure(); }
   }
   /* the water can't run here: ordinary ink words, and lighter koi drawn over them */
   function fallBack(e) {
-    if (sketch) return; running = false; pond = null; env.pond = null; status('Simple koi: ' + (e?.message || e)); root.classList.remove('wet'); root.classList.add('still', 'ready', 'open');
+    if (sketch) return; running = false; pond = null; env.pond = null; status('Simple koi: ' + (e?.message || e)); root.classList.remove('wet', 'paints'); root.classList.add('still', 'ready', 'open');
     try { const c = el('canvas', { id: 'water' }); canvas.replaceWith(c); canvas = c; sketch = window.Sketch(c, window.BRUSH); root.classList.add('sketch'); if (!layers.length) build(); W = root.clientWidth; H = innerHeight; if (!koi.length) hatch(); koi.forEach(k => { k.script = null; }); sketch.plants($$('.decor')); intro.on = false; intro.done = true; measure(); setTimeout(run, 60); } catch (x) { console.error(x); root.classList.remove('sketch'); $('#stage').hidden = true; status('No koi: ' + x.message); }
   }
   if (location.hash.length > 1) setTimeout(fromAddress, 400);
   const begin = () => water().catch(e => { console.warn(e); fallBack(e); });
   if (calmMotion) { root.classList.add('still', 'ready', 'open'); status('Still: this device asks for less motion'); const w = $('.wake'); w.hidden = false; $('button', w).onclick = () => { w.hidden = true; glide.off = false; scrollTo(0, 0); begin(); }; } else begin();
-  window.__site = { tick, koi, layers, intro, award, env, glide, gallery, cam, sheets, rings, viewer, get pond() { return pond; }, get river() { return river; }, get why() { return why; }, fallBack };
+  window.__site = { tick, koi, layers, intro, award, env, glide, gallery, making, cam, sheets, rings, viewer, get pond() { return pond; }, get river() { return river; }, get why() { return why; }, fallBack };
 })();

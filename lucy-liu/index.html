@@ -19,9 +19,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/seal.png">
 <link rel="stylesheet" href="css/fonts.css?v=f8b0d77d">
-<link rel="stylesheet" href="css/site.css?v=97783110">
+<link rel="stylesheet" href="css/site.css?v=9e98d1b2">
 <script>/* if anything stops the scripts arriving, show the whole page as ordinary ink */
-(d => { d.className = 'js'; setTimeout(() => { const c = d.classList; if (!c.contains('ready')) c.add(...(c.contains('wet') ? [] : ['still']), 'ready', 'open') }, 9000) })(document.documentElement)</script>
+(d => { d.className = 'js'; setTimeout(() => { const c = d.classList; if (!c.contains('ready')) { if (!c.contains('wet')) { c.add('still'); c.remove('paints') } c.add('ready', 'open') } }, 9000) })(document.documentElement)</script>
 </head>
 <body>
 <a class="skip" href="#story" data-t="skip">Skip to the paintings</a>
@@ -35,6 +35,8 @@
     <button type="button" class="tongue" hidden></button>
   </nav>
 </header>
+
+<button type="button" class="sound" aria-pressed="false" hidden><svg class="cone" viewBox="0 0 16 20" aria-hidden="true"><path d="M1.5 7h4l6-4.6v15.2L5.5 13h-4z"/></svg><i class="string" aria-hidden="true"><svg viewBox="0 0 96 24"><path d="M0 12q6-15 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0"/></svg></i><span>Play music</span></button>
 
 <main id="page">
   <section id="top" class="hero" data-koi="2" data-tint="230,233,231">
@@ -68,7 +70,17 @@
     <figure class="work" data-id="play-in-water" data-tilt="-1.1" style="--c:4/-1;--t:1/4">
       <figcaption data-calm><p data-t="play-1">She began this one by sketching live goldfish, studying their form, gesture and movement.</p><p data-t="play-2">Find the red one with the black cap. The koi on this page are made from it: its dots, its color, and the long ink strokes of its tail.</p></figcaption>
     </figure>
-    <figure class="work" data-id="breakfast" data-tilt=".9" style="--c:2/9;--t:10/13">
+    <figure class="work making" data-id="breakfast" data-tilt="0" style="--c:2/9;--t:10/13">
+      <div class="studio">
+      <div class="easel">
+        <div class="by-hand" data-calm>
+          <h3 data-t="make-h">Watch her paint</h3>
+          <p data-t="make-1">Keep scrolling. This is our best guess at how <cite>Breakfast</cite> came together, worked out from the finished painting.</p>
+          <p class="stroke" aria-hidden="true"></p>
+        </div>
+      </div>
+      <i class="run" aria-hidden="true"></i>
+      </div>
       <figcaption data-calm><p data-t="breakfast-1">Look for the shrimp. They are the breakfast.</p></figcaption>
     </figure>
     <figure class="work" data-id="happy-time-fish" data-tilt="-.6" style="--c:3/13;--t:3/8">
@@ -183,6 +195,7 @@
   </div>
   <p data-calm data-t="credit-1">Paintings copyright Lucy Liu. Photographs courtesy of the artist and the Washington State Arts Commission. Her biography and notes come from the state’s <a href="https://www.arts.wa.gov/collection/artist-collection/?id=2109">record of her work</a> and its <a href="https://www.arts.wa.gov/gaha/">list of Heritage Award honorees</a>.</p>
   <p data-calm data-t="credit-2">The koi take their dots, their red and the brushstrokes of their fins from the goldfish in <cite>Play in Water</cite>. Their heads and black patches were painted for this page. The plants in the pond are details from her paintings, shown in ink alone, and her name and seal are from <cite>Breakfast</cite>. The paintings themselves are unaltered.</p>
+  <p data-calm data-t="credit-3">The music is <cite>Three Refrains on the Yang Pass Theme</cite> (陽關三疊), played on the guqin by <a href="https://commons.wikimedia.org/wiki/File:Guqin-Yangguan_Sandie.ogg">Charlie Huang</a>, trimmed and lightly remastered here, and shared under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
 </footer>
 
 <dialog id="viewer" aria-labelledby="v-title" tabindex="-1">
@@ -202,11 +215,11 @@
 <script src="js/data.js?v=584dfb22"></script>
 <script src="js/assets.js?v=0961073a"></script>
 <script src="js/brushwork.js?v=6274cb1b"></script>
-<script src="js/zh.js?v=ff400419"></script>
-<script src="js/koi.js?v=fd773bbc"></script>
-<script src="js/pond.js?v=3ab1d4f6"></script>
+<script src="js/zh.js?v=7c48e76b"></script>
+<script src="js/koi.js?v=785cec77"></script>
+<script src="js/pond.js?v=ff083312"></script>
 <script src="js/sketch.js?v=2bea5424"></script>
 <script src="js/viewer.js?v=61481cc4"></script>
-<script src="js/main.js?v=f623cacf"></script>
+<script src="js/main.js?v=573eda97"></script>
 </body>
 </html>

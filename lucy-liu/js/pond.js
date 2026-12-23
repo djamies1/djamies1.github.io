@@ -170,6 +170,21 @@ window.Pond = function (canvas) {
         float mid=4.*K*(1.-min(K,1.)); K*=mix(1.,.55+.50*fb.r+.62*fb.g,.8*mid*(1.-.75*in0)); R*=.84+.32*fb.r;
         K=K*(.72+.48*K); o=vec4(exp(-(K*2.85*INK+R*1.55*RED)),1.); }`,
 
+    /* a sheet of rice paper with a painting arriving on it. Every speck of ink has its moment (times), twice over: once as pale wash,
+       once as the dark ink on top. Fresh ink is darker, softer at the edge, and dries as you go on. pass 0 is the sheet's shadow on the water */
+    making: `${inLay} uniform sampler2D colour,times,wash,paper; uniform vec4 sheet; uniform float p,pass,show;
+      float moment(ivec2 c,ivec2 n,int o){ vec2 v=texelFetch(times,clamp(c,ivec2(0),n-1)+ivec2(0,o),0).rg; return (v.r*65280.+v.g*255.)/65535.; }
+      float when(vec2 u,int o){ ivec2 n=textureSize(times,0); n.y/=2; o*=n.y; vec2 x=u*vec2(n)-.5; ivec2 i=ivec2(floor(x)); vec2 f=x-vec2(i);
+        float a=moment(i,n,o),b=moment(i+ivec2(1,0),n,o),c=moment(i+ivec2(0,1),n,o),d=moment(i+ivec2(1,1),n,o); if(max(max(a,b),max(c,d))-min(min(a,b),min(c,d))>.018) return f.x<.5?(f.y<.5?a:c):(f.y<.5?b:d); return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
+      void main(){ vec2 px=q*rect.zw;
+        if(pass<.5){ vec2 a=smoothstep(vec2(-46.),vec2(70.),px-vec2(0,34))*smoothstep(vec2(-46.),vec2(70.),rect.zw+vec2(0,34)-px); vec2 b=smoothstep(vec2(-9.),vec2(9.),px-vec2(0,6))*smoothstep(vec2(-9.),vec2(9.),rect.zw+vec2(0,6)-px); o=vec4(vec3(1.-(.30*a.x*a.y+.20*b.x*b.y)*show),1.); return; }
+        vec2 e=clamp(px+.5,0.,1.)*clamp(rect.zw-px+.5,0.,1.); float inside=e.x*e.y; if(inside<=0.) discard;
+        vec2 u=(rect.xy+px-sheet.xy)/sheet.zw, g=u*vec2(1.59,1.); vec4 fb=texture(fibre,g*2.1); float n=vn(g*130.)*.62+vn(g*370.)*.38; vec2 j=(vec2(vn(g*260.),vn(g*260.+17.))-.5)*.0011;
+        float t1=when(u+j,0), t2=when(u+j,1), k=(n-.5)*.0026+(fb.r-.5)*.0011, dark=step(t1+.002,t2); float w1=smoothstep(t1-.001+k,t1+.0036+k,p), w2=smoothstep(t2-.001,t2+.0075,p), f1=w1*exp(-max(p-t1,0.)*30.), f2=w2*exp(-max(p-t2,0.)*34.);
+        vec3 A=max(-log(max(textureLod(colour,u,1.6*max(f1*(1.-dark),f2)).rgb,vec3(.018)))-.014,0.), B=-log(max(texture(wash,u).rgb,vec3(.03))), pale=mix(A,min(A,B),dark);
+        float rim=dark*smoothstep(.0,.35,w1)*(1.-smoothstep(.55,1.,w1)); vec3 I=pale*w1*(1.+.42*f1+.35*rim)*(.93+.14*fb.r)+(A-pale)*w2*(1.+.22*f2);
+        o=vec4(texture(paper,u).rgb*(1.+(fb.r-.5)*.035-(fb.g-.35)*.012)*exp(-I),1.)*inside*show; }`,
+
     /* the river: one long brushstroke, wet where it was loaded and dry where it ran out */
     river: `${inLay} uniform float tip,len,fade; void main(){
       vec2 w=rest(texture(disp,s).xy); float y=q.y+dot(w,vec2(.9,.2))*2.6*comb(pg/view.y,w+1e-5); float u=q.x; vec4 fb=texture(fibre,pg/512.); float g=fb.r;
@@ -182,7 +197,7 @@ window.Pond = function (canvas) {
   };
 
   const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const VS = { splat: SPLAT, brush: RECT, words: RECT, over: RECT, sign: RECT, flood: RECT, ring: RECT, river: MESH, fish: FISH };
+  const VS = { splat: SPLAT, brush: RECT, words: RECT, over: RECT, sign: RECT, making: RECT, flood: RECT, ring: RECT, river: MESH, fish: FISH };
   const P = {}, made = [];
   for (const k in FS) { const p = gl.createProgram(), v = compile(gl.VERTEX_SHADER, VS[k] || FULL), f = compile(gl.FRAGMENT_SHADER, HEAD + FS[k]); gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p); made.push([k, p, v, f]); }
   for (const [k, p, v, f] of made) {                               // asked for together, checked together, so the browser can compile them side by side
@@ -304,11 +319,13 @@ window.Pond = function (canvas) {
   }
   /* words that a koi is covering, brought back up through it */
   function over(rect, vals) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); quad('over', rect, { text: [0, 0, 1, 1], light: 0, ...vals, pass: 0 }); if (vals.light) return; gl.blendFunc(gl.DST_COLOR, gl.ZERO); quad('over', rect, { text: [0, 0, 1, 1], light: 0, ...vals, pass: 1 }); }
+  /* a sheet lying on top of the koi */
+  function paper(rect, vals) { gl.blendFunc(gl.DST_COLOR, gl.ZERO); quad('making', rect, { ...vals, pass: 0, pad: 120 }); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); quad('making', rect, { ...vals, pass: 1, pad: 2 }); gl.blendFunc(gl.DST_COLOR, gl.ZERO); }
   /* put the finished picture on the screen */
   function end() { gl.disable(gl.BLEND); if (!out.fb) return; into(null, canvas.width, canvas.height); gl.bindVertexArray(empty); use('copy', { src: out.t }); tri(); }
   /* rect = [x, y, w, h] on screen */
   function quad(name, rect, vals) { gl.bindVertexArray(empty); use(name, Object.assign(base(), { rect, pad: vals.pad || 0, rot: vals.rot || 0 }, vals)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
   function strip(name, m, vals) { gl.bindVertexArray(m.vao); use(name, Object.assign(base(), vals)); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); gl.bindVertexArray(empty); }
 
-  return { gl, S, size, step, push, drop, school, begin, koi, over, end, quad, strip, mesh, texture, blank, free: t => t && gl.deleteTexture(t) };
+  return { gl, S, size, step, push, drop, school, begin, koi, over, paper, end, quad, strip, mesh, texture, blank, free: t => t && gl.deleteTexture(t) };
 };
