@@ -5539,5 +5539,28 @@
     "answer": "The letter R.",
     "uploaded_at": "2026-12-27T20:18:19Z",
     "publish_at": "2026-12-28T08:16:10.000Z"
+  },
+  "rdl_0724": {
+    "youtube_id": "EOmmha91OJw",
+    "youtube_url": "https://www.youtube.com/watch?v=EOmmha91OJw",
+    "question": "What is it that goes through the woods and never touches a twig?",
+    "answer": "Sound.",
+    "uploaded_at": "2026-12-29T00:21:38Z"
+  },
+  "rdl_0725": {
+    "youtube_id": "Qs8vnWqprQQ",
+    "youtube_url": "https://www.youtube.com/watch?v=Qs8vnWqprQQ",
+    "question": "Why should you never iron a 4-leaf clover?",
+    "answer": "You don't want to press your luck!",
+    "uploaded_at": "2026-12-29T00:22:26Z",
+    "publish_at": "2026-12-29T06:21:02.000Z"
+  },
+  "rdl_0726": {
+    "youtube_id": "PtyM_xFJClY",
+    "youtube_url": "https://www.youtube.com/watch?v=PtyM_xFJClY",
+    "question": "Take two numbers, such that the square of the first, plus the square of the second, shall equal 8; while the first, plus the product of the first and second, shall equal 6. What are the two numbers?",
+    "answer": "2 and 2.",
+    "uploaded_at": "2026-12-29T00:23:12Z",
+    "publish_at": "2026-12-29T12:21:02.000Z"
   }
 }
