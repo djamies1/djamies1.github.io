@@ -5585,5 +5585,28 @@
     "answer": "Tom!",
     "uploaded_at": "2026-12-29T22:00:34Z",
     "publish_at": "2026-12-30T09:58:22.000Z"
+  },
+  "rdl_0730": {
+    "youtube_id": "XbtcscuLxxY",
+    "youtube_url": "https://www.youtube.com/watch?v=XbtcscuLxxY",
+    "question": "What lives as long as it eats but dies when it drinks?",
+    "answer": "Fire.",
+    "uploaded_at": "2026-12-30T21:44:21Z"
+  },
+  "rdl_0731": {
+    "youtube_id": "pJAV42BOvn4",
+    "youtube_url": "https://www.youtube.com/watch?v=pJAV42BOvn4",
+    "question": "A word I know, six letters it contains. Subtract just one, and twelve is what remains. What is the word?",
+    "answer": "Dozens!",
+    "uploaded_at": "2026-12-30T21:45:10Z",
+    "publish_at": "2026-12-31T03:43:52.000Z"
+  },
+  "rdl_0732": {
+    "youtube_id": "jC-APeiweY0",
+    "youtube_url": "https://www.youtube.com/watch?v=jC-APeiweY0",
+    "question": "What is the next letter? W, I, T, N, ..?",
+    "answer": "L!",
+    "uploaded_at": "2026-12-30T21:46:00Z",
+    "publish_at": "2026-12-31T09:43:52.000Z"
   }
 }
