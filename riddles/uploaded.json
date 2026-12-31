@@ -5608,5 +5608,28 @@
     "answer": "L!",
     "uploaded_at": "2026-12-30T21:46:00Z",
     "publish_at": "2026-12-31T09:43:52.000Z"
+  },
+  "rdl_0733": {
+    "youtube_id": "aQYGkAcP3ek",
+    "youtube_url": "https://www.youtube.com/watch?v=aQYGkAcP3ek",
+    "question": "What English word starting with a \"B\", has three consecutive double letters?",
+    "answer": "Bookkeeper. ( and bookkeeping )",
+    "uploaded_at": "2026-12-31T21:39:39Z"
+  },
+  "rdl_0734": {
+    "youtube_id": "6xgcgzqW_5Q",
+    "youtube_url": "https://www.youtube.com/watch?v=6xgcgzqW_5Q",
+    "question": "What is the only common four-letter English word that ends in the suffix -eny?",
+    "answer": "Deny.",
+    "uploaded_at": "2026-12-31T21:40:26Z",
+    "publish_at": "2027-01-01T03:39:01.000Z"
+  },
+  "rdl_0735": {
+    "youtube_id": "8X8JHNgdyvE",
+    "youtube_url": "https://www.youtube.com/watch?v=8X8JHNgdyvE",
+    "question": "You walk up to a mountain that has two paths. One leads to the other side of the mountain, and the other will get you lost forever. Two twins know the path that leads to the other side. You can ask them only one question. Except! One lies and one tells the truth, and you don't know which is which. So, What do you ask?",
+    "answer": "You ask one twin, \"Are you twins?\". If he says \"Yes\", he is telling the truth. Therefore, you ask the other twin which way to go and go the opposite way because he is lying. If he says \"No\", he is the liar and you ask the other twin which way to go because he is telling the truth.",
+    "uploaded_at": "2026-12-31T21:41:16Z",
+    "publish_at": "2027-01-01T09:39:01.000Z"
   }
 }
